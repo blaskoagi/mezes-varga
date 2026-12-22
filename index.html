@@ -187,6 +187,15 @@
       .source-direct { margin-block: .75rem 1rem; }
       .source-direct-images { margin-block: .5rem 0; padding-inline-start: 1.3rem; }
     </style>
+<style id="document-preview-style">
+    .document-preview { margin: 1rem 0; }
+    .document-preview img { display: block; max-width: 100%; height: auto; border: 1px solid #bcb4a7; }
+    .document-preview figcaption { margin-top: .5rem; font-size: .9rem; }
+    .journal-source { width: min(44rem, calc(100% - 2rem)); max-height: 85vh; padding: 1.25rem; border: 1px solid #bcb4a7; border-radius: .65rem; background: #fffdf8; color: #251e18; }
+    .journal-source form { display: flex; justify-content: flex-end; }
+    .journal-source a { color: #593720; text-decoration: underline; }
+    .journal-source::backdrop { background: rgb(0 0 0 / 55%); }
+  </style>
 </head>
 <body>
   <a class="skip" href="#tartalom">Ugrás a tartalomra</a>
@@ -688,6 +697,10 @@
           <span class="tag">Újságoldal · azonosítási jelölt</span>
           <a href="https://www.jmvk-komarom.hu/wp-content/uploads/2020/12/kl1944_34.pdf#page=4">Komáromi Lapok, 1944. augusztus 19. · 4. oldal</a>
           <p>A komáromi újság egyik közgyűlési névsorában szerepel Mézes Ferenc. A név és a település illik a családi nyomhoz. A lap alapján a rokoni kapcsolat még nyitott.</p>
+        <figure class="document-preview">
+          <a href="./komaromi-lapok-1944-nevsor.png" target="_blank" rel="noopener noreferrer"><img src="./komaromi-lapok-1944-nevsor.png" alt="A komáromi névsorban a póttagok között szerepel Mézes Ferenc neve." loading="lazy"></a>
+          <figcaption>Komáromi Lapok, 1944. augusztus 19., 4. oldal, névsorkivágat. A képre kattintva nagyítható. A névazonosság ellenőrzése még nyitott.</figcaption>
+        </figure>
         </li>
 <li id="f-erdi-olvasokor" data-scope="mezes" data-place="Érd">
           <span class="tag">Helytörténeti visszaemlékezés · névazonosság</span>
@@ -1897,6 +1910,71 @@
     region.append(title, directImages);
     hint.after(region);
   }
+})();</script>
+<script>(function connectJournalSources() {
+  const journal = document.getElementById('naplo-items');
+  if (!journal || !window.HTMLDialogElement) return;
+  const clipping = document.getElementById('f-komaromi-lapok');
+  const relatedSources = journal.querySelector('a[href="#f-mezes-dechy-sajto"]');
+  if (clipping && relatedSources) {
+    const link = document.createElement('a');
+    link.href = '#f-komaromi-lapok';
+    link.textContent = 'A komáromi névsor képe';
+    relatedSources.after(' · ', link);
+  }
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'journal-source';
+  dialog.setAttribute('aria-labelledby', 'journal-source-title');
+  dialog.innerHTML = '<form method="dialog"><button autofocus>Bezárás</button></form><h3 id="journal-source-title"></h3><div></div>';
+  document.body.append(dialog);
+  const heading = dialog.querySelector('h3');
+  const body = dialog.querySelector('div');
+
+  journal.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#f-"]');
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const card = document.getElementById(link.getAttribute('href').slice(1));
+    if (!card || !card.closest('#forrasok-items')) return;
+    const sources = [...card.querySelectorAll('a[href^="https:"]')];
+    const figure = card.querySelector('.document-preview');
+    const publicImageLinks = sources.filter(source => /\.jpe?g$/i.test(new URL(source.href).pathname) &&
+      /(^|\.)mnl\.gov\.hu$/i.test(new URL(source.href).hostname));
+    if (!figure && publicImageLinks.length === 1) {
+      event.preventDefault();
+      window.location.assign(publicImageLinks[0].href);
+      return;
+    }
+
+    event.preventDefault();
+    heading.textContent = sources[0]?.textContent.trim() || link.textContent.trim();
+    body.replaceChildren();
+    if (figure) body.append(figure.cloneNode(true));
+    for (const paragraph of card.querySelectorAll(':scope > p')) {
+      if (paragraph.querySelector('a')) continue;
+      const description = document.createElement('p');
+      description.textContent = paragraph.textContent;
+      body.append(description);
+    }
+    if (!figure && !publicImageLinks.length) {
+      const note = document.createElement('p');
+      note.textContent = 'Az irat a gyűjtemény oldalán nyitható meg. A kép megtekintéséhez belépésre is szükség lehet.';
+      body.append(note);
+    }
+    const list = document.createElement('ul');
+    for (const source of sources) {
+      const item = document.createElement('li');
+      const original = document.createElement('a');
+      original.href = source.href;
+      original.textContent = publicImageLinks.includes(source) ? 'Eredeti iratkép · ' + source.textContent.trim() : source.textContent.trim();
+      original.target = '_blank';
+      original.rel = 'noopener noreferrer';
+      item.append(original);
+      list.append(item);
+    }
+    if (list.children.length) body.append(list);
+    dialog.showModal();
+  });
 })();</script>
 </body>
 </html>
