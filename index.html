@@ -1,0 +1,1837 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A Mézes–Varga család interaktív családfája, történetei, térképe és forrásai.">
+  <title>A Mézes–Varga család története</title>
+  <link rel="stylesheet" href="atlas.css?v=20261217">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3efe6; --panel: #fffdf7; --ink: #262c27; --muted: #585e53;
+      --line: #d6d0c1; --accent: #274c3d; --soft: #e7e9dd; --focus: #1966a8;
+      --varga: #447a64; --mezes: #9c553d; --blasko: #586e9f; --murai: #856833;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #171d19; --panel: #202821; --ink: #f2ecdc; --muted: #c1c6b8;
+      --line: #48534a; --accent: #b6d9bf; --soft: #2b382d; --focus: #8bc5ff;
+      --varga: #67977d; --mezes: #c4795d; --blasko: #8096c7; --murai: #b29456;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1.25rem; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2, h3 { font-family: Georgia, serif; line-height: 1.13; }
+    h1 { font-size: clamp(2.8rem, 8vw, 5.5rem); letter-spacing: -.05em; }
+    h2 { font-size: clamp(1.7rem, 4vw, 2.45rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.3rem; }
+    p + p { margin-top: .65rem; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    a:hover { text-decoration-thickness: .14em; }
+    button, input, select { font: inherit; }
+    button, select, input[type="search"] {
+      color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: .35rem;
+      padding: .42rem .65rem;
+    }
+    button, select, summary { cursor: pointer; }
+    button:hover, button[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .wrap { max-width: 77rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+    .skip { position: absolute; transform: translateY(-150%); padding: .5rem; background: var(--panel); z-index: 3; }
+    .skip:focus { transform: none; }
+    .top { border-bottom: 1px solid var(--line); }
+    .toolbar { display: flex; padding-block: .8rem; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .wordmark { font: bold 1.45rem Georgia, serif; text-decoration: none; margin-inline-end: auto; }
+    .search { position: relative; }
+    .search input { width: min(18rem, 51vw); }
+    .search-results {
+      position: absolute; inset: calc(100% + .35rem) 0 auto; z-index: 2; background: var(--panel);
+      border: 1px solid var(--line); border-radius: .35rem; padding: .35rem; max-height: 18rem; overflow: auto;
+      box-shadow: 0 .4rem 1rem #15191126;
+    }
+    .search-results button { display: block; width: 100%; text-align: left; border: 0; }
+    .nav { display: flex; flex-wrap: wrap; gap: .28rem 1.3rem; padding-block: .65rem; border-top: 1px solid var(--line); font-size: .9rem; }
+    .nav a { text-decoration: none; }
+    .nav a:hover { text-decoration: underline; }
+    .intro { padding-block: clamp(2rem, 5vw, 4rem) 1.65rem; }
+    .eyebrow { color: var(--accent); font-size: .74rem; font-weight: 730; letter-spacing: .14em; text-transform: uppercase; }
+    .lede { color: var(--muted); max-width: 44rem; margin-top: .7rem; font-size: 1.08rem; }
+    .child-switch { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin-top: 1rem; }
+    .child-switch span { color: var(--muted); font-size: .85rem; margin-right: .25rem; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-block: 1px solid var(--line); }
+    .metrics div { padding: .85rem .75rem; }
+    .metrics div + div { border-left: 1px solid var(--line); }
+    .metrics dt { color: var(--muted); font-size: .83rem; }
+    .metrics dd { margin: .2rem 0 0; font: bold clamp(1.45rem, 4vw, 2.3rem) Georgia, serif; }
+    .part { padding-block: 2.15rem; border-bottom: 1px solid var(--line); }
+    .section-heading { display: flex; align-items: end; gap: 1rem; justify-content: space-between; flex-wrap: wrap; margin-bottom: .95rem; }
+    .section-heading p { max-width: 38rem; color: var(--muted); font-size: .91rem; }
+    .tree-layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(15rem, 1fr); gap: 1rem; align-items: start; }
+    .panel { border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); padding: clamp(.85rem, 2.4vw, 1.35rem); }
+    .fan-panel { padding-bottom: .7rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-bottom: .5rem; }
+    .filters button { font-size: .84rem; }
+    .dot { display: inline-block; width: .68rem; height: .68rem; border-radius: 50%; background: var(--dot, var(--accent)); margin-right: .36rem; }
+    .fan { display: block; width: 100%; aspect-ratio: 760 / 425; touch-action: manipulation; cursor: pointer; }
+    .legend { display: flex; flex-wrap: wrap; gap: .3rem .85rem; color: var(--muted); padding: .4rem 0; font-size: .79rem; }
+    .swatch { display: inline-block; width: .9rem; height: .68rem; vertical-align: baseline; margin-right: .32rem; border: 1px solid var(--muted); }
+    .solid { background: var(--varga); }
+    .hatched { background: repeating-linear-gradient(130deg,var(--panel),var(--panel) 2px,var(--muted) 3px,var(--panel) 4px); }
+    .dashed { border-style: dashed; background: var(--soft); }
+    .inspector h3 { margin: .28rem 0 .6rem; }
+    .inspector p, .inspector ul { font-size: .91rem; }
+    .inspector ul { padding-inline-start: 1.25rem; }
+    .tag { display: inline-block; border: 1px solid var(--line); border-radius: 2rem; padding: .08rem .56rem; color: var(--accent); font-size: .76rem; font-weight: 670; }
+    .inspector-nav { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .75rem; }
+    .inspector-nav button { font-size: .8rem; }
+    details { margin-top: .75rem; }
+    summary { font-weight: 650; color: var(--accent); }
+    .list { display: grid; grid-template-columns: repeat(auto-fit,minmax(10rem,1fr)); gap: .35rem; margin-top: .65rem; }
+    .list button { text-align: left; font-size: .84rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); }
+    table { border-collapse: collapse; width: 100%; text-align: left; font-size: .89rem; }
+    caption { text-align: left; color: var(--muted); padding: .7rem .85rem; }
+    th, td { padding: .6rem .8rem; border-top: 1px solid var(--line); }
+    thead th { white-space: nowrap; color: var(--accent); background: var(--soft); }
+    .matrix button { width: 100%; min-width: 4.7rem; text-align: left; font-size: .82rem; }
+    .meter { display: block; height: .25rem; margin-top: .25rem; background: var(--line); border-radius: 1rem; overflow: hidden; }
+    .meter i { display: block; height: 100%; background: var(--dot); }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .72rem; }
+    .cards p { margin-top: .45rem; color: var(--muted); font-size: .9rem; }
+    .cards h3 { margin: .38rem 0 .15rem; }
+    .source-list { display: grid; gap: .6rem; padding: 0; list-style: none; margin: 0; }
+    .source-list li { padding: .75rem .9rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--panel); }
+    .source-list p { color: var(--muted); font-size: .88rem; margin: .22rem 0 0; }
+    .source-list .tag { margin-right: .5rem; }
+    tr:target { background: var(--soft); }
+    .person-facts { margin: .6rem 0 .85rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .45rem; }
+    .person-facts div { min-width: 0; padding: .45rem .55rem; border: 1px solid var(--line); border-radius: .35rem; }
+    .person-facts dt { font-size: .75rem; color: var(--muted); }
+    .person-facts dd { margin: 0; font-size: .94rem; font-weight: 650; }
+    .journal { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .75rem; }
+    .journal article { border-left: 3px solid var(--accent); }
+    .journal h3 { margin: .45rem 0 .65rem; }
+    .journal p { font-size: .92rem; }
+    .collection-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem .75rem; margin-block: 1rem .5rem; }
+    .collection-controls label { display: grid; gap: .2rem; font-size: .82rem; color: var(--muted); min-width: 0; }
+    .collection-controls label input[type="search"] { width: min(17rem, 76vw); }
+    .collection-controls input[type="number"] { width: 7rem; }
+    .collection-controls select { max-width: 100%; }
+    .collection-controls button { font-size: .82rem; }
+    .collection-status { color: var(--muted); font-size: .83rem; margin-block: .4rem .8rem; }
+    .collection-meta { color: var(--muted); font-size: .79rem !important; }
+    .source-list [data-scope], .journal [data-scope] { border-inline-start: 3px solid var(--item-accent, var(--line)); }
+    [data-scope="varga"] { --item-accent: var(--varga); }
+    [data-scope="mezes"] { --item-accent: var(--mezes); }
+    [data-scope="blasko"] { --item-accent: var(--blasko); }
+    [data-scope="murai"] { --item-accent: var(--murai); }
+    .source-list h3 { margin-block: .15rem .3rem; }
+    time, footer { color: var(--muted); font-size: .83rem; }
+    footer { padding-block: 1.1rem 2rem; }
+    @media (max-width: 730px) {
+      .tree-layout, .cards, .journal { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2,1fr); }
+      .metrics div:nth-child(3) { border-left: 0; }
+      .metrics div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    }
+    :root {
+  --tengelics: #586e9f;
+  --bense: #856833;
+}
+:root[data-theme="dark"] {
+  --tengelics: #8096c7;
+  --bense: #b29456;
+}
+[data-scope="tengelics"] { --item-accent: var(--tengelics); }
+[data-scope="bense"] { --item-accent: var(--bense); }
+.family-intro {
+  position: relative;
+  margin-block: 1.6rem 1rem;
+  padding: clamp(1.3rem, 5vw, 3.8rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: color-mix(in srgb, var(--accent) 7%, var(--paper));
+}
+.family-intro::after {
+  content: "";
+  position: absolute;
+  inset: auto -12rem -16rem auto;
+  width: 31rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 1.9rem, currentColor 1.9rem 2rem);
+  opacity: .11;
+  pointer-events: none;
+}
+.family-intro-content { position: relative; z-index: 1; }
+.family-intro h1 { max-width: 20ch; }
+.family-stories article { margin-block: .8rem; }
+.family-stories article p { max-width: 68ch; }
+.family-stories .story-source { font-size: .88rem; }
+@media (max-width: 540px) {
+  .family-intro { margin-top: .9rem; }
+  .family-intro::after { opacity: .06; }
+}
+
+  </style>
+</head>
+<body>
+  <a class="skip" href="#tartalom">Ugrás a tartalomra</a>
+  <header class="top">
+    <div class="wrap toolbar">
+      <a class="wordmark" href="#tartalom">Mézes–Varga</a>
+      <div class="search">
+        <input id="kereso" type="search" aria-label="Név keresése" placeholder="Név keresése" autocomplete="off" aria-controls="talalatok" aria-expanded="false">
+        <div id="talalatok" class="search-results" hidden></div>
+      </div>
+      <button id="theme" type="button" aria-pressed="false">Sötét mód</button>
+    </div>
+    <nav class="wrap nav" aria-label="Fejezetek">
+      <a href="#csaladfa">Családfa</a>
+      <a href="#helyek">Térkép</a>
+      <a href="#esemenyek">Események</a>
+      <a href="#tortenet">Családtörténet</a>
+      <a href="#naplo">Kutatási napló</a>
+      <a href="#forrasok">Dokumentumtár</a>
+      <a href="#lefedettseg">Lefedettség</a>
+      <a href="#kerdesek">Nyitott kérdések</a>
+    </nav>
+  </header>
+
+  <main id="tartalom" class="wrap">
+    <header class="intro family-intro">
+  <div class="family-intro-content">
+    <p class="eyebrow">Karácsonyra · a családnak</p>
+    <h1>A Mézes–Varga család története</h1>
+    <p class="lede">Rábacsanak, Árpás, Komárom és a Jászság. Ezeken a helyeken követhetjük Balázs, Péter és Zoltán közös felmenőinek történetét.</p>
+    <div class="child-switch" role="group" aria-label="Kinek a nézőpontjából nézed a családfát?">
+      <span>Nézőpont</span>
+      <button type="button" data-root="Varga Balázs" aria-pressed="true">Varga Balázs</button>
+<button type="button" data-root="Péter" aria-pressed="false">Péter</button>
+<button type="button" data-root="Zoltán" aria-pressed="false">Zoltán</button>
+    </div>
+  </div>
+</header>
+
+    <dl class="metrics" aria-label="A kutatás állása">
+      <div><dt>Névvel jelölt felmenői hely</dt><dd id="named-metric">66 / 510</dd></div>
+      <div><dt>Elért nemzedék</dt><dd id="depth-metric">8</dd></div>
+      <div><dt>Dokumentumtári tétel</dt><dd id="source-metric">19</dd></div>
+      <div><dt>Közvetlenül kereshető szülő</dt><dd id="gap-metric">23</dd></div>
+    </dl>
+
+    <section class="part" id="csaladfa" aria-labelledby="tree-title">
+      <div class="section-heading">
+        <h2 id="tree-title">Felmenők</h2>
+        <p>A középponttól kifelé minden gyűrű egy nemzedék. Válassz egy szeletet a személy vagy a keresendő szülő adatlapjához.</p>
+      </div>
+      <div class="tree-layout">
+        <figure class="panel fan-panel">
+          <div class="filters" id="filters" role="group" aria-label="Családi ág szűrése"></div>
+          <canvas id="fan" class="fan" width="760" height="425" tabindex="0" role="group" aria-label="Interaktív felmenői legyező" aria-describedby="fan-help">
+            A legyező tartalma a felmenők listájában is elérhető.
+          </canvas>
+          <figcaption class="legend" id="fan-help">
+            <span><i class="swatch solid"></i>Névvel jelölt</span>
+            <span><i class="swatch dashed"></i>Jelölt</span>
+            <span><i class="swatch hatched"></i>Keresendő szülő</span>
+            <span>Nyilak a szeletekhez · Enter az adatlaphoz</span>
+          </figcaption>
+          <details id="list-details">
+            <summary>Felmenők listája</summary>
+            <div class="list" id="person-list"></div>
+          </details>
+        </figure>
+        <aside class="panel inspector" id="szemely" tabindex="-1" aria-label="Kiválasztott felmenő adatlapja">
+          <div id="person-detail" aria-live="polite"></div>
+          <div class="inspector-nav" id="person-navigation"></div>
+        </aside>
+      </div>
+      <article class="panel" id="varga-jozsef" data-scope="varga" style="margin-top:.75rem">
+        <span class="tag">Oldalág · anyakönyvi kép</span>
+        <h3 style="margin:.4rem 0">Varga József</h3>
+        <p>Varga Béla bátyja, Varga Imre és Feller Mária fia. 1898. június 1-jén született. Szülei akkor Rábacsanakon éltek.</p>
+        <p><a href="#f-jozsef">Születési bejegyzés a dokumentumtárban</a></p>
+      </article>
+      <noscript><p>A legyező és a névkereső JavaScriptet használ. A kutatási jegyzetek és a források lent így is olvashatók.</p></noscript>
+    </section>
+
+    <section class="part" id="helyek" aria-labelledby="places-title">
+      <div class="section-heading">
+        <h2 id="places-title">Térkép</h2>
+        <p>A települést az ismert eseménnyel és az adat eredetével együtt tüntetjük fel.</p>
+      </div>
+      <figure class="atlas" id="atlas" hidden>
+        <div class="atlas-layout">
+          <div class="atlas-stage" id="atlas-stage">
+            <svg id="atlas-map" role="group" tabindex="0" aria-label="Családi eredettérkép" aria-describedby="atlas-instructions"></svg>
+            <span class="atlas-tooltip" id="atlas-tooltip" aria-hidden="true" hidden></span>
+            <div class="atlas-controls" aria-label="Térképnézet">
+              <button type="button" id="atlas-plus" aria-label="Nagyítás">+</button>
+              <button type="button" id="atlas-minus" aria-label="Kicsinyítés">−</button>
+              <button type="button" id="atlas-reset">Alaphelyzet</button>
+            </div>
+          </div>
+          <aside class="panel atlas-legend" aria-labelledby="atlas-legend-title">
+            <h3 id="atlas-legend-title">Családi ágak</h3>
+            <div class="atlas-branch-list" id="atlas-legend"></div>
+            <p>A szaggatott kör feltételezett helyet jelez. A színfoltok a családi kötődéseket mutatják.</p>
+            <div class="atlas-filters" aria-label="Térképszűrők">
+              <label>Személy <select id="atlas-person"><option value="">Minden személy</option></select></label>
+              <label>Esemény <select id="atlas-type"><option value="">Minden esemény</option></select></label>
+              <div class="atlas-years">
+                <label>Ettől az évtől <input type="number" id="atlas-from" inputmode="numeric" placeholder="pl. 1850"></label>
+                <label>Eddig az évig <input type="number" id="atlas-to" inputmode="numeric" placeholder="pl. 1950"></label>
+              </div>
+              <button type="button" id="atlas-clear">Szűrők törlése</button>
+            </div>
+            <p class="atlas-status" id="atlas-status" aria-live="polite"></p>
+          </aside>
+        </div>
+        <figcaption class="atlas-credit">
+          <span id="atlas-instructions">Nagyításhoz használd a + gombot, majd húzd a térképet. Válassz egy települést az eseményeihez.</span>
+          Földrajzi adatok: <a href="https://www.naturalearthdata.com/">Natural Earth</a> és <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). A határok a mai földrajzi tájékozódást szolgálják.
+        </figcaption>
+        <section class="panel atlas-detail" id="atlas-detail" aria-labelledby="atlas-detail-heading" hidden></section>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Hely</th><th scope="col">Esemény vagy kapcsolat</th><th scope="col">Forrásállapot</th></tr></thead>
+          <tbody><tr id="hely-rabacsanak" data-scope="tengelics"><th scope="row">Rábacsanak</th><td>Tengelics János és Nagy Ilona 1891-es esküvője, Varga Béla és Tengelics Mária születése. Varga Imre földművesként, később napszámosként szerepel.</td><td><a href="#f-tengelics-nagy-hazassag">1891-es házassági kép</a> · <a href="#f-jozsef">1898-as születési kép</a> · <a href="#f-varga">1911-es születési kép</a></td></tr>
+<tr id="hely-arpas" data-scope="varga"><th scope="row">Árpás</th><td>Feller Mária itt született és itt keresztelték. Szülei, Feller Móricz és Sámson Erzsébet itt házasodtak össze. A házassági sor az ő szüleiket is megnevezi.</td><td><a href="#f-feller-kereszteles">Keresztelési kép</a> · <a href="#f-arpas-hazassag">Házassági kép</a></td></tr>
+<tr id="hely-budapest" data-scope="varga"><th scope="row">Budapest</th><td>Varga Béla és Tengelics Mária házassága, 1937</td><td><a href="#f-hazassag">Anyakönyvi kép</a></td></tr>
+<tr id="hely-jozsefvaros" data-scope="mezes"><th scope="row">Budapest VIII.</th><td>Mézes Ferenc és Bense Mária neve egy 1941-es halotti lapon. Az iraton szereplő cím Kis Fuvaros utca 10.</td><td><a href="#f-mezes">Anyakönyvi kép</a> · a családi kapcsolat ellenőrzésre vár</td></tr>
+<tr id="hely-komarom" data-scope="mezes"><th scope="row">Komárom</th><td>Mézes Ferenc asztalos lehetséges születési helye</td><td>Családi közlés · a történeti hely pontosítandó</td></tr>
+<tr id="hely-toalmas" data-scope="bense"><th scope="row">Tóalmás</th><td>Bense Mária és Terézia születését itt jegyezték be. Szüleik Bense Mihály és Szécsi Erzsébet. Mária születésénél Boldogkátapuszta szerepel.</td><td><a href="#f-bense-maria">Születési lap</a></td></tr>
+<tr id="hely-pusztamonostor" data-scope="bense"><th scope="row">Pusztamonostor</th><td>Bense Mihály születése, a Bense–Szécsi házasság 1901-ben és Bense Rozália születése 1902-ben.</td><td><a href="#f-bense-szecsi-hazassag">Házassági lap</a> · <a href="#f-bense-rozalia-szuletes">Születési lap</a></td></tr>
+<tr id="hely-szentlorinckata" data-scope="bense"><th scope="row">Szentlőrinckáta</th><td>Szécsi Erzsébet születési helye az 1901-es házassági bejegyzés szerint.</td><td><a href="#f-bense-szecsi-hazassag">Házassági lap</a></td></tr>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="part" id="esemenyek" aria-labelledby="events-title">
+      <div class="section-heading">
+        <h2 id="events-title">Események</h2>
+      </div>
+      <div class="collection-controls" aria-label="Események szűrése és rendezése" hidden>
+        <label>Keresés <input type="search" data-query aria-controls="esemenyek-items" placeholder="Név, év vagy kulcsszó"></label>
+        <label>Családi ág <select data-branch aria-controls="esemenyek-items"><option value="all">Minden ág</option></select></label>
+        <label>Helyszín <select data-place aria-controls="esemenyek-items"><option value="">Minden helyszín</option></select></label>
+        <label>Eseménytípus <select data-type aria-controls="esemenyek-items"><option value="">Minden típus</option></select></label>
+        <label>Ettől az évtől <input type="number" inputmode="numeric" min="1" max="9999" data-from aria-controls="esemenyek-items"></label>
+        <label>Eddig az évig <input type="number" inputmode="numeric" min="1" max="9999" data-to aria-controls="esemenyek-items"></label>
+        <label>Rendezés <select data-sort aria-controls="esemenyek-items">
+          <option value="recent">Időrend · újabb elöl</option><option value="early">Időrend · régebbi elöl</option>
+          <option value="place">Helyszín szerint</option><option value="branch">Családi ág szerint</option>
+        </select></label>
+        <button type="button" data-clear>Szűrők törlése</button>
+      </div>
+      <p class="collection-status" data-status role="status" hidden></p>
+      <ol class="source-list" id="esemenyek-items"></ol>
+      <noscript><p>Az eseménylista megjelenítéséhez JavaScript szükséges.</p></noscript>
+    </section>
+
+    <section class="part family-stories" id="tortenet" aria-labelledby="story-title"><div class="section-heading"><h2 id="story-title">Családtörténet</h2></div><article class="panel" id="arpasi-es-rabacsanaki-csaladok"><h3>Árpástól Rábacsanakig</h3><p>Feller Máriát 1875-ben Árpáson keresztelték meg. Szülei, Feller Móricz és Sámson Erzsébet, az előző évben ugyanott házasodtak össze. Mária és Varga Imre fiának, Józsefnek az 1898-as születési bejegyzése már Rábacsanakhoz vezet. Imrét akkor földművesként írták be. Béla születésekor, 1911-ben napszámosként szerepelt.</p><p>Rábacsanakon házasodott össze 1891 februárjában Tengelics János és Nagy Ilona is. Az irat mindkét apát gazdaként nevezi meg. A két foglalkozási megjelölés, a gazda és a napszámos, a falusi munka különböző helyzeteit rögzíti. A háztartások jövedelméről ezek az iratok nem adnak számot.</p><p class="story-source"><a href="#f-arpas-hazassag">Feller Móricz és Sámson Erzsébet házassága, 1874</a> · <a href="#f-feller-kereszteles">Feller Mári születése és keresztelése, 1875</a> · <a href="#f-jozsef">Varga József születése, 1898</a> · <a href="#f-varga">Varga Béla születése, 1911</a> · <a href="#f-tengelics-nagy-hazassag">Tengelics János és Nagy Ilona házassága, Rábacsanak, 1891</a></p></article>
+<article class="panel" id="a-bense-lanyok"><h3>Pusztamonostor, Boldogkátapuszta és a Bense lányok</h3><p>Az 1901-es pusztamonostori házassági lapon Bense Mihály és az apja is mezőgazdasági cselédként szerepel. Mihály a szentlőrinckátai Szécsi Erzsébetet vette feleségül. Rozália 1902-ben Pusztamonostoron született. Mária 1910-es születési lapján Boldogkátapuszta szerepel, a bejegyzést Tóalmáson tették.</p><p>Szécsi Erzsébet 1917 márciusában, 32 évesen halt meg. Mária ekkor hatéves volt. Rozália 1919-es esküvőjén már mindkét szülő néhaiként szerepel. A két irat megmutatja, milyen korán veszítették el a szüleiket. Azt még nem tudjuk, kik gondoskodtak a lányokról.</p><p class="story-source"><a href="#f-bense-szecsi-hazassag">Bense Mihály és Szécsi Erzsébet házassága, Pusztamonostor, 1901</a> · <a href="#f-bense-rozalia-szuletes">Bense Rozália születése, Pusztamonostor, 1902</a> · <a href="#f-bense-maria">Bense Mária születése, Tóalmás, 1910</a> · <a href="#f-szecsi-erzsebet">Szécsi Erzsébet halotti bejegyzése, Tóalmás, 1917</a> · <a href="#f-bense-rozalia-hazassag">Bense Rozália házassága, Tóalmás, 1919</a></p></article>
+<article class="panel" id="komaromi-kapcsolat"><h3>A komáromi szál</h3><p>A családi emlékezet Mézes Ferencet komáromi kötődésű asztalosként tartja számon. Mézes Sándor 1942-es gyászjelentésében szerepel egy Ferenc nevű fiú. Az anya neve és a település közös támpont, de Ferenc saját születési vagy házassági bejegyzése még hiányzik az azonosság igazolásához. Sándor és az ő felmenői ezért a kutatási jegyzetekben szerepelnek.</p><p class="story-source"><a href="#f-mezes-sandor-gyasz">Mézes Sándor gyászjelentése, 1942</a> · <a href="#f-mezes-sandor-kereszteles">Mézes Sándor születése, Komárom, 1866</a> · <a href="#f-kemenczky-julianna-kereszteles">Kemenczky Julianna születése, Komárom, 1869</a></p></article></section>
+    <section class="part" id="naplo" aria-labelledby="journal-title">
+      <div class="section-heading">
+        <h2 id="journal-title">Kutatási napló</h2>
+        <p>Minden bejegyzés megmutatja, melyik forrás változtatta meg a családfát, és hol maradt nyitva a kérdés.</p>
+      </div>
+      <div class="collection-controls" aria-label="Kutatási napló szűrése és rendezése" hidden>
+        <label>Keresés <input type="search" data-query aria-controls="naplo-items" placeholder="Név, év vagy kulcsszó"></label>
+        <label>Családi ág <select data-branch aria-controls="naplo-items"><option value="all">Minden ág</option></select></label>
+        <label>Helyszín <select data-place aria-controls="naplo-items"><option value="">Minden helyszín</option></select></label>
+        <label>Rendezés <select data-sort aria-controls="naplo-items">
+          <option value="recent">Időrend · újabb elöl</option><option value="early">Időrend · régebbi elöl</option>
+          <option value="place">Helyszín szerint</option><option value="branch">Családi ág szerint</option>
+        </select></label>
+        <button type="button" data-clear>Szűrők törlése</button>
+      </div>
+      <p class="collection-status" data-status role="status" hidden></p>
+      <div class="journal" id="naplo-items"><article class="panel" id="mezes-sandor-gyaszjelentes" data-scope="mezes" data-year="1942" data-place="Kispest|Révkomárom">
+          <h3>A kispesti gyászjelentés Ferencet is megnevezi</h3>
+          <p>Mézes Sándor és Kemenczky Júlia Révkomáromban születtek, később Kispesten éltek. Az 1942-es gyászjelentésben Júlia mellett hat gyermekük áll, köztük Ferenc. A hat unoka egyikét Klárikának hívták. A gyászjelentés Ferenc feleségét csak Mézes Ferencnéként említi, és nem köti külön egyik unokát sem Ferenc házasságához.</p>
+          <p>A komáromi hely és az anya neve egyezik a családi emlékezettel. Sándor ezért erős apajelölt. A komáromi újság 1927-ben vasúti tisztviselőként említ egy ugyanilyen nevű férfit, majd 1928-ban a feleségét Dechy Júliaként nevezi meg. A családi emlékezet Bense Mária férjét asztalosként ismeri. Ferenc és Mária saját esküvői lapja továbbra is keresendő.</p>
+          <p><a href="#f-mezes-sandor-gyasz">Az eredeti gyászjelentés</a> · <a href="#f-mezes-sandor-kereszteles">Sándor komáromi születése</a> · <a href="#f-kemenczky-julianna-kereszteles">Júlia komáromi születése</a> · <a href="#f-mezes-dechy-sajto">A névazonosságot tisztázó újsághírek</a></p>
+        </article>
+<article class="panel" id="rabacsanaki-eskuvo" data-scope="tengelics" data-year="1891" data-place="Rábacsanak">
+          <h3>Egy februári esküvő Rábacsanakon</h3>
+          <p>1891. február 3-án a 27 éves Tengelics János feleségül vette a 18 éves Nagy Ilonát. Mindketten Rábacsanakon éltek. Az esküvői sor János apját, Tengelics Istvánt és Ilona apját, Nagy Imrét is gazdaként említi. János anyját Balogh Teréznek, Ilonáét Posgai Erzsébetnek hívták.</p>
+          <p>Ilonát gyermekkorában Ilka néven írták be a rábacsanaki keresztelési könyvbe. Az esküvői és a keresztelési lap ugyanazt a két szülőt nevezi meg.</p>
+          <p><a href="#f-tengelics-nagy-hazassag">Az esküvői lap</a> · <a href="#f-tengelics-janos-kereszteles">János keresztelése</a> · <a href="#f-nagy-ilona-kereszteles">Ilka keresztelése</a></p>
+        </article>
+<article class="panel" id="bense-pusztamonostor" data-scope="bense" data-year="1901" data-place="Pusztamonostor|Szentlőrinckáta|Tóalmás">
+          <h3>A Bense család Pusztamonostoron</h3>
+          <p>Bense Mihály és a szentlőrinckátai Szécsi Erzsébet 1901-ben Pusztamonostoron házasodtak össze. A vőlegény és az apja egyaránt mezőgazdasági cseléd volt. Mihály anyját Rankó Teréznek hívták.</p>
+          <p>Elsőként ismert lányuk, Rozália, 1902-ben Pusztamonostoron született. Amikor 1919-ben Tóalmáson férjhez ment Tóth Pálhoz, már mindkét szülője elhunyt. Húga, Mária születését 1910-ben ugyanott anyakönyvezték.</p>
+          <p><a href="#f-bense-szecsi-hazassag">A szülők esküvői lapja</a> · <a href="#f-bense-rozalia-szuletes">Rozália születési lapja</a> · <a href="#f-bense-rozalia-hazassag">Rozália esküvői lapja</a></p>
+        </article>
+<article class="panel" id="bense-ranko-szulok" data-scope="bense" data-year="1907" data-place="Pusztamonostor|Zsámbok">
+          <h3>Négy felmenő a Bense–Rankó ágon</h3>
+          <p>Rankó Terézia 51 évesen halt meg Pusztamonostoron. A halotti lapja Rankó Lászlót és Kocsis Teréziát nevezi meg a szüleiként. Férje, az 1856-ban született idősebb Bense Mihály a következő évben újraházasodott. Az esküvői lapján ott áll az ő két szülőjének neve is, Bense Mihályé és Balogh Veronikáé.</p>
+          <p>Teréziának és Mihálynak legalább két fia született Pusztamonostoron. Az idősebb fiú, Mihály, Bense Mária édesapja lett. Öccsét, Józsefet 1887 áprilisában keresztelték meg.</p>
+          <p><a href="#f-ranko-terez-1907">Rankó Terézia halotti lapja</a> · <a href="#f-bense-mihaly-1908">Bense Mihály esküvői lapja</a> · <a href="#f-bense-jozsef-1887">József keresztelése</a></p>
+        </article>
+<article class="panel" id="bense-ranko-hetedik" data-scope="bense" data-year="1832" data-place="Zsámbok|Jászfelsőszentgyörgy">
+          <h3>Öt új felmenő Zsámbokról és Jászfelsőszentgyörgyről</h3>
+          <p>Az 1832-ben Zsámbokon keresztelt Bense Mihály szüleit két irat is megnevezi. Bense György és Holló Erzsébet neve az 1850-es esküvőjén magyarul került az anyakönyvbe, a keresztelésén latinul írták be.</p>
+          <p>Rankó László 24 éves özvegy volt, amikor 1849 májusában Jászfelsőszentgyörgyön feleségül vette a 19 éves Kocsis Terézt. Az esküvői lapból ismerjük László szüleit, Rankó Józsefet és Harmath Ágnest, valamint Teréz apját, Kocsis Józsefet. Teréz édesanyjának keresztneve Rozália volt.</p>
+          <p><a href="#f-bense-mihaly-1832">A zsámboki források</a> · <a href="#f-ranko-kocsis-1849">A jászfelsőszentgyörgyi esküvői lap</a></p>
+        </article>
+<article class="panel" id="arpasi-hetedik-nemzedek" data-scope="varga" data-year="1841" data-place="Árpás">
+          <h3>Négy új felmenő az árpási esküvői lapon</h3>
+          <p>1841 májusában Sámson László és Gerebenits Erzsébet Árpáson kelt egybe. Az esketési sor mind a négy szülő nevét megőrizte. Sámson György zsellérként szerepel fia 1799-es keresztelésénél. Gerebenits Mihály és Szabó Judit mindketten özvegyek voltak, amikor 1816-ban összeházasodtak.</p>
+          <p><a href="#f-samson-gerebenits-hazassag">Az 1841-es anyakönyvi lap</a> · <a href="#csaladfa">Az árpási felmenők a családfán</a></p>
+        </article>
+<article class="panel" id="fekete-rozalia-apja" data-scope="bense" data-year="1881" data-place="Jásztelek|Tóalmás">
+          <h3>Jásztelekről Boldogkátapusztára</h3>
+          <p>Szécsi Erzsébet bátyja, István 1881-ben Jászteleken született. Amikor 1904-ben megnősült, már Boldogkátapusztán lakott a szüleivel, és béresként dolgozott. Öccse, Mihály 1923-ban kocsisként szerepelt a tóalmási házassági könyvben.</p>
+          <p>Apjukat 1904-ben gulyásként, 1926-ban mezőgazdasági cselédként jegyezték be. Anyjuk, Fekete Rozália 81 éves korában halt meg Tóalmáson. A halotti lapja megőrizte édesapja, Fekete András nevét.</p>
+          <p><a href="#f-szecsi-istvan-hazassag">István házassági lapja</a> · <a href="#f-szecsi-mihaly-hazassag">Mihály házassági lapja</a> · <a href="#f-fekete-rozalia-halal">Rozália halotti lapja</a></p>
+        </article>
+<article class="panel" id="szecsi-erzsebet-szulei" data-scope="bense" data-year="1917" data-place="Tóalmás">
+          <h3>A tóalmási anyakönyv megőrizte Mária anyai nagyszüleinek nevét</h3>
+          <p>Szécsi Erzsébet 1917. március 5-én, 32 évesen halt meg. Boldogkátapusztán élt, és a bejegyzés már Bense Mihály özvegyeként említi. A hivatalnok Erzsébet édesapját Szécsi Pálként, édesanyját Fekete Rozálként írta be. Erzsébet halálát Szécsi Pálné jelentette be.</p>
+          <p><a href="#f-szecsi-erzsebet">A tóalmási halotti lap</a></p>
+        </article>
+<article class="panel" id="bense-maria-toalmas" data-scope="bense" data-year="1910" data-place="Tóalmás">
+          <h3>Bense Mária születése Tóalmáson</h3>
+          <p>Mária 1910. október 8-án született. A tóalmási születési lapon Boldogkátapuszta szerepel, szüleiként Bense Mihályt és Szécsi Erzsébetet jegyezték be. A házaspár Terézia nevű lányának születését már két évvel korábban bejegyezték ugyanott.</p>
+          <p>Szécsi Erzsébet 1917-ben, 32 évesen halt meg. Ekkor már Bense Mihály özvegyeként szerepelt. Mária hatéves volt.</p>
+          <p><a href="#f-bense-maria">Mária születési lapja</a> · <a href="#f-bense-terezia">Terézia születési lapja</a> · <a href="#f-szecsi-erzsebet">Erzsébet halotti lapja</a></p>
+        </article>
+<article class="panel" id="mezes-kis-fuvaros-utca" data-scope="mezes" data-year="1941" data-place="Budapest (Józsefváros)|Tóalmás">
+          <time datetime="2026-12-15">2026. december 15.</time>
+          <h3>A Mézes–Bense névpár a Józsefvárosban</h3>
+          <p>A kis Mézes Ferenc két hónapos volt, amikor 1941. március 23-án meghalt. Az eredeti józsefvárosi lapon a szülők neve Mézes Ferenc és Bense Mária. A bejelentő Mézes Ferencnéként írta alá a lapot. A Kis Fuvaros utca 10. támpont a házassági bejegyzés kereséséhez. Mézes Klárával a kapcsolat még vizsgálandó.</p>
+          <p id="mezes-jozsefvaros-folytatas">Előkerült az 1941-es józsefvárosi házassági film februártól decemberig tartó folytatása. A névmutatóban és a februártól november közepéig kézzel átnézett lapokon a házaspár bejegyzése eddig nem került elő. A tóalmási kötet képeihez az adatlap korlátozott hozzáférést jelez.</p>
+          <p><a href="https://www.familysearch.org/ark:/61903/3:1:S3HY-DKR3-RXC?view=explore">Józsefváros, a folytató tekercs</a> · <a href="https://aol.mnl.gov.hu/adatbazis/allami-anyakonyvek/adatlap/0B27183EA9EB43EFACCD0F2F999CA633">Tóalmás, az 1927–1945-ös kötet adatlapja</a></p>
+          <p><a href="#f-mezes">Az eredeti halotti lap</a> · <a href="#hely-jozsefvaros">A helyszín</a></p>
+        </article>
+<article class="panel" id="arpas-eskuvo-1874" data-scope="varga" data-year="1874" data-place="Árpás">
+          <time datetime="2026-12-15">2026. december 15.</time>
+          <h3>Egy árpási esküvőn négy új felmenő neve került elő</h3>
+          <p>Feller Móricz és Sámson Erzsébet 1874. január 18-án házasodtak össze Árpáson. A vőlegény Feller János és Csizmazia Zsuzsanna fia, a menyasszony Sámson László és Gerebenits Erzsébet lánya volt. Egy évvel később ugyanitt keresztelték meg lányukat, Máriát.</p>
+          <p>A menyasszony életkoránál 18 év olvasható. Az azonos szülőktől 1850-ben megkeresztelt Erzsébet ekkor 23 éves lett volna, így a házassági ág biztos, a születési év még kérdéses.</p>
+          <p><a href="#f-arpas-hazassag">Az árpási házassági lap</a> · <a href="#f-samson-kereszteles">Az 1850-es keresztelés</a></p>
+        </article>
+<article class="panel" id="feller-arpas" data-scope="varga" data-year="1875" data-place="Árpás|Rábacsanak">
+          <time datetime="2026-12-15">2026. december 15.</time>
+          <h3>Feller Mária rábacsanaki otthonából Árpásig vezet a nyom</h3>
+          <p>Amikor Józsefet 1898-ban bejegyezték, anyja 23 éves volt, és Árpást adták meg születési helyeként. Az árpási anyakönyvben 1875. január 24-én szerepel Mári születése és keresztelése. Szülei Feller Móricz és Sámson Erzse. József bejegyzése idején Mária háztartásbeli volt, férje, Varga Imre földműves.</p>
+          <p><a href="#f-feller-kereszteles">Az árpási keresztelés</a> · <a href="#f-jozsef">József születési lapja</a></p>
+        </article>
+<article class="panel" data-scope="varga" data-year="1937" data-place="Budapest|Rábacsanak">
+          <time datetime="2026-12-15">2026. december 15.</time>
+          <h3>Az 1937-es házasság összeköti a két születési bejegyzést</h3>
+          <p>Az 1937. április 3-i budapesti házassági bejegyzés mindkét házasuló születési helyeként Rábacsanakot adja meg. Varga Béla születési lapján Feller Mária olvasható, a családban Fellner alakban maradt fenn a név. Tengelics Mária apját a születési és a házassági bejegyzés is Jánosként nevezi meg, a korábbi családi közlésben István szerepelt.</p>
+          <p><strong>Következő ellenőrzés.</strong> Varga László születési bejegyzése igazolhatja a családi közlés szerinti kapcsolatot a házaspárral.</p>
+          <p><a href="#f-varga">Születési források és az 1937-es házasság</a></p>
+        </article>
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+      </div>
+    </section>
+
+    <section class="part" id="forrasok" aria-labelledby="sources-title">
+      <div class="section-heading">
+        <h2 id="sources-title">Dokumentumtár</h2>
+        <p>A minősítés az adott állításra vonatkozik. Egy személy anyakönyve és a családfához kapcsoló rokoni lánc külön ellenőrizhető.</p>
+      </div>
+      <p class="lede">Az iratok és az újságoldalak az őrző gyűjteményben nyílnak meg. A FamilySearch egyes képeihez bejelentkezés szükséges.</p>
+      <div class="collection-controls" aria-label="Dokumentumtár szűrése és rendezése" hidden>
+        <label>Keresés <input type="search" data-query aria-controls="forrasok-items" placeholder="Név, év vagy kulcsszó"></label>
+        <label>Családi ág <select data-branch aria-controls="forrasok-items"><option value="all">Minden ág</option></select></label>
+        <label>Helyszín <select data-place aria-controls="forrasok-items"><option value="">Minden helyszín</option></select></label>
+        <label>Rendezés <select data-sort aria-controls="forrasok-items">
+          <option value="recent">Időrend · újabb elöl</option><option value="early">Időrend · régebbi elöl</option>
+          <option value="place">Helyszín szerint</option><option value="branch">Családi ág szerint</option>
+        </select></label>
+        <button type="button" data-clear>Szűrők törlése</button>
+      </div>
+      <p class="collection-status" data-status role="status" hidden></p>
+      <ul class="source-list" id="forrasok-items"><li id="f-arpas-hazassag" data-scope="varga" data-place="Árpás" data-year="1874">
+          <span class="tag">Házassági anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:3Q9M-CSPH-D973-T?cat=koha%3A102888&amp;view=explore&amp;lang=hu&amp;groupId=M963-ZWJ">Feller Móricz és Sámson Erzsébet házassága, 1874</a>
+          <p>Árpás, 1874. január 18., 117. kép. A vőlegény szülei Feller János és Csizmazia Zsuzsanna, a menyasszonyé Sámson László és Gerebenits Erzsébet.</p>
+        </li>
+<li id="f-moricz-kereszteles" data-scope="varga" data-place="Árpás" data-year="1843">
+          <span class="tag">Keresztelési anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:9396-CS35-G">Feller Móricz keresztelése, 1843</a>
+          <p>Árpás, szeptember 10., 52. kép a kötet nézetében. A szülőnevek egyeznek az 1874-es házassági sor adataival.</p>
+        </li>
+<li id="f-samson-gerebenits-hazassag" data-scope="varga" data-place="Árpás" data-year="1841">
+          <span class="tag">Házassági anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:3Q9M-CSPH-D97D-9?view=explore">Sámson László és Gerebenits Erzsébet házassága, Árpás, 1841</a>
+          <p>Május 16., 25. oldal, DGS 008237847, 63. kép. A vőlegény szülei Sámson György és Élő Ilona, a menyasszony szülei Gerebenits Mihály és Szabó Judit. Mindkét házasuló árpási.</p>
+        </li>
+<li id="f-samson-laszlo-kereszteles" data-scope="varga" data-place="Árpás" data-year="1799">
+          <span class="tag">Keresztelési anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:939J-XQJT-6?view=explore">Sámson László keresztelése, Árpás, 1799</a>
+          <p>Május 20., DGS 004659129, 352. kép. Ladislaus szülei Georgius Samson és Helena Élő. Az apa zsellérként szerepel.</p>
+        </li>
+<li id="f-gerebenits-szabo-hazassag" data-scope="varga" data-place="Árpás" data-year="1816">
+          <span class="tag">Házassági anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:3Q9M-CSPH-D97Z-1?view=explore">Gerebenits Mihály és Szabó Judit házassága, Árpás, 1816</a>
+          <p>Május 12., DGS 008237847, 24. kép. A vőlegény 48 éves özvegy zsellér. A menyasszony a bejegyzés szerint 35 éves és Bősze József özvegye.</p>
+        </li>
+<li id="f-samson-kereszteles" data-scope="varga" data-place="Árpás" data-year="1850">
+          <span class="tag">Keresztelési anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:9396-CS3J-4">Sámson Erzsébet nevű gyermek keresztelése, 1850</a>
+          <p>Árpás, október 24., 65. kép a kötet nézetében. A szülőnevek egyeznek az 1874-es házassági bejegyzésével. Az ott közölt életkor eltér, ezért Erzsébet születési éve a fán 1850?.</p>
+        </li>
+<li id="f-feller-kereszteles" data-scope="varga" data-place="Árpás" data-year="1875">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:9396-C3ZR">Feller Mári születése és keresztelése, 1875</a>
+          <p>Árpás, 1875. január 24., 5. bejegyzés, 86. kép. Szülei Feller Móricz és Sámson Erzse. József 1898-as születési lapján az anya Feller Mária, árpási születésű, 23 éves.</p>
+        </li>
+<li id="f-jozsef" data-scope="varga" data-place="Rábacsanak" data-year="1898">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:33S7-9TVN-6VC">Varga József születése, 1898</a>
+          <p>Szilsárkányi kötet, 49. bejegyzés, 170. kép jobb oldala. Szülei Varga Imre és Feller Mária, lakhelyük Rábacsanak.</p>
+        </li>
+<li id="f-varga" data-scope="varga" data-place="Rábacsanak" data-year="1911">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:33S7-9TVN-X69">Varga Béla születése, 1911</a>
+          <p>Szilsárkányi kötet, 83. kép. Varga Imre és Feller Mária neve és rábacsanaki lakhelye.</p>
+        </li>
+<li id="f-tengelics" data-scope="tengelics" data-place="Rábacsanak" data-year="1910">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:33SQ-GTVN-DCR">Tengelics Mária születése, 1910</a>
+          <p>Szilsárkányi kötet, 63. kép. Tengelics János és Nagy Ilona neve és rábacsanaki lakhelye.</p>
+        </li>
+<li id="f-tengelics-nagy-hazassag" data-scope="tengelics" data-place="Rábacsanak" data-year="1891">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:939J-1BL8-K?view=explore">Tengelics János és Nagy Ilona házassága, Rábacsanak, 1891</a>
+          <p>Február 3., 1. bejegyzés, 35. oldal, DGS 004666274, 490. kép. A vőlegény szülei Tengelits István gazda és Balogh Teréz, a menyasszonyé Nagy Imre gazda és Posgai Erzsébet.</p>
+        </li>
+<li id="f-tengelics-janos-kereszteles" data-scope="tengelics" data-place="Rábacsanak" data-year="1864">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:939J-1B5Y-S?view=explore">Tengelics János keresztelése, Rábacsanak, 1864</a>
+          <p>Január 24., 7. bejegyzés, a 2. kötetrész 77. képe. A szülőpár azonos az 1891-es házassági lapon szereplővel.</p>
+        </li>
+<li id="f-nagy-ilona-kereszteles" data-scope="tengelics" data-place="Rábacsanak" data-year="1873">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:939J-1B5C-7?view=explore">Nagy Ilka keresztelése, Rábacsanak, 1873</a>
+          <p>November 12., 43. bejegyzés, a 3. kötet 16. képe. Szülei Nagy Imre földműves gazda és Posgai Erzsébet. Ugyanez a szülőpár szerepel Ilona házassági lapján.</p>
+        </li>
+<li id="f-hazassag" data-scope="varga" data-place="Budapest" data-year="1937">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:S3HT-DWK3-LNQ">Varga Béla és Tengelics Mária házassága, 1937</a>
+          <p>Budapest, 201. bejegyzés, 70. kép. Rábacsanak szerepel mindkét születési helynél.</p>
+        </li>
+<li id="f-halal" data-scope="varga" data-place="Budapest" data-year="1966">
+          <span class="tag">Index</span>
+          <a href="https://www.familysearch.org/ark:/61903/1:1:6MPV-VXN2">Varga Béla halála, 1966</a>
+          <p>A házastárs és a szülők neve egyezik a többi bejegyzésben olvasható nevekkel.</p>
+        </li>
+<li id="f-mezes-sandor-halal" data-scope="mezes" data-place="Budapest" data-year="1942">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:S3HT-DR99-33R?view=explore">Mézes Sándor halotti bejegyzése, Budapest, 1942</a>
+          <p>3755. bejegyzés, november 5-i halálozás. A 76 éves férfi felesége Kemenczky Julianna, szülei Mézes József és Tuba Mária. Lakhelye Kispest.</p>
+        </li>
+<li id="f-kemenczky-julianna-halal" data-scope="mezes" data-place="Kispest" data-year="1945">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:33S7-9PB8-P1W?view=explore">Kemenczky Julianna halotti bejegyzése, Kispest, 1945</a>
+          <p>954. bejegyzés, július 12-i halálozás. A 75 éves Juliannát Mézes Sándor özvegyeként, ugyanazon a címen jegyezték be. Szülei Kemenczky János és Pathy Nagy Klára.</p>
+        </li>
+<li id="f-mezes-sandor-gyasz" data-scope="mezes" data-place="Kispest" data-year="1942">
+          <span class="tag">Gyászjelentés</span>
+          <a href="https://dspace.oszk.hu/handle/20.500.12346/423918">Mézes Sándor gyászjelentése, 1942</a>
+          <p>Az Országos Széchényi Könyvtár példánya. Kemenczky Júlia a feleség, Ferenc a hat gyermek egyike. A kispesti cím és a halál napja egyezik az anyakönyvi bejegyzéssel.</p>
+        </li>
+<li id="f-mezes-dechy-sajto" data-scope="mezes" data-place="Komárom" data-year="1927">
+          <span class="tag">Korabeli sajtó</span>
+          <a href="https://library.hungaricana.hu/hu/view/KomaromiLapok_1927_07-12/?pg=531">Mézes Ferenc vasúti tisztviselő, Komáromi Lapok, 1927</a>
+          <p>Az 1927. december 29-i hír Dechy Ferenc vejeként említi a vasúti tisztviselőt. Egy <a href="https://library.hungaricana.hu/hu/view/KomaromiLapok_1928_07-12/?pg=476">1928. december 13-i ingatlanhír</a> Dechy Júliát nevezi meg Mézes Ferenc feleségeként.</p>
+        </li>
+<li id="f-mezes-sandor-kereszteles" data-scope="mezes" data-place="Révkomárom" data-year="1866">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:33S7-LBT7-XMM?view=explore">Mézes Sándor születése, Komárom, 1866</a>
+          <p>Március 10-i születés, március 14-i református keresztelés, 46. bejegyzés, DGS 005223270, a kötet 32. képe. Szülei Mézes József földműves és Tuba Mária.</p>
+        </li>
+<li id="f-kemenczky-julianna-kereszteles" data-scope="mezes" data-place="Révkomárom" data-year="1869">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:33S7-8BT7-FZD?view=explore">Kemenczky Julianna születése, Komárom, 1869</a>
+          <p>December 12-i születés, december 15-i református keresztelés, 120. bejegyzés, a kötet 90. képe. Szülei Kemenczky János földműves és Nagy Klára.</p>
+        </li>
+<li id="f-mezes-istvan-1971" data-scope="mezes" data-place="Budapest" data-year="1971">
+          <span class="tag">Anyakönyvi kép</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:S3HY-6PQC-YV9?view=explore">Mézes István halotti bejegyzése, Budapest, 1971</a>
+          <p>1145. bejegyzés. István 1903. október 17-én született Komáromban. Szülei Mézes Sándor és Kemenczky Júlia.</p>
+        </li>
+<li id="f-bense-szecsi-hazassag" data-scope="bense" data-place="Pusztamonostor" data-year="1901">
+          <a href="https://www.familysearch.org/ark:/61903/3:1:33SQ-GGB3-SNN?view=explore">Bense Mihály és Szécsi Erzsébet házassága, Pusztamonostor, 1901</a>
+          <p>November 30., 17. bejegyzés, DGS 004811963, a kötet 89. képe. A vőlegény 1880. október 4-én született Pusztamonostoron, szülei Bense Mihály és Rankó Teréz. A menyasszony Szentlőrinckátán született 1884. szeptember 27-én, szülei Szécsi Pál és Fekete Rozál.</p>
+        </li>
+<li id="f-bense-mihaly-1908" data-scope="bense" data-place="Pusztamonostor" data-year="1908">
+          <a href="https://www.familysearch.org/ark:/61903/3:1:33S7-9GBW-CSC?view=explore">Idősebb Bense Mihály házassága, Pusztamonostor, 1908</a>
+          <p>Szeptember 30., 5. bejegyzés. A vőlegény 1856. november 3-án született. Szülei Bense Mihály és Balogh Veronika. Felesége Punyi Teréz lett. <a href="https://www.familysearch.org/ark:/61903/3:1:939V-Y3CW?view=explore">Az 1856-os zsámboki keresztelési lap</a></p>
+        </li>
+<li id="f-ranko-terez-1907" data-scope="bense" data-place="Pusztamonostor" data-year="1907">
+          <a href="https://www.familysearch.org/ark:/61903/3:1:33S7-9GYB-28Y?view=explore">Rankó Terézia halotti bejegyzése, Pusztamonostor, 1907</a>
+          <p>Február 13., 5. bejegyzés. Bense Mihály felesége 51 évesen halt meg. Szülei Rankó László és Kocsis Terézia. A FamilySearch névmutatójában a Rankó név Bankóként szerepel.</p>
+        </li>
+<li id="f-bense-mihaly-1832" data-scope="bense" data-place="Zsámbok" data-year="1832">
+          <a href="https://www.familysearch.org/ark:/61903/3:1:939V-Y367?view=explore">Bense Mihály keresztelése, Zsámbok, 1832</a>
+          <p>Szeptember 22. A szülők latin névalakja Georgius Bense és Elisabetha Holló. Az 1850-es zsámboki házassági sorban Bense György és Holló Erzsébet áll. <a href="https://www.familysearch.org/ark:/61903/3:1:939V-Y3QS?view=explore">Az 1850-es házassági lap</a></p>
+        </li>
+<li id="f-ranko-kocsis-1849" data-scope="bense" data-place="Jászfelsőszentgyörgy" data-year="1849">
+          <a href="https://www.familysearch.org/ark:/61903/3:1:939J-11TX-5?view=explore">Rankó László és Kocsis Teréz házassága, Jászfelsőszentgyörgy, 1849</a>
+          <p>A májusi bejegyzésben a 24 éves, özvegy vőlegény szülei Rankó József és Harmath Ágnes. A 19 éves menyasszony apja Kocsis József, anyja Rozália. Rozália vezetéknevének olvasata még bizonytalan. <a href="https://www.familysearch.org/ark:/61903/3:1:939J-11TJ-3?view=explore">Lányuk, Terézia 1856-os keresztelési lapja</a></p>
+        </li>
+<li id="f-bense-jozsef-1887" data-scope="bense" data-place="Pusztamonostor" data-year="1887">
+          <a href="https://www.familysearch.org/ark:/61903/3:1:939J-11Y2-1?view=explore">Bense József keresztelése, Pusztamonostor, 1887</a>
+          <p>A 17. bejegyzés szerint április 17-én született és április 18-án keresztelték. Szülei Bense Mihály és Rankó Teréz. József az 1880-ban született Mihály öccse.</p>
+        </li>
+<li id="f-bense-rozalia-szuletes" data-scope="bense" data-place="Pusztamonostor" data-year="1902">
+          <a href="https://www.familysearch.org/ark:/61903/3:1:33SQ-GGB3-3V5?view=explore">Bense Rozália születése, Pusztamonostor, 1902</a>
+          <p>Július 20., 46. bejegyzés, a kötet 33. képe. Szülei Bense Mihály mezőgazdasági cseléd és Szécsi Erzsébet. Ugyanez a névpár szerepel Bense Mária 1910-es tóalmási születési lapján.</p>
+        </li>
+<li id="f-bense-rozalia-hazassag" data-scope="bense" data-place="Tóalmás" data-year="1919">
+          <a href="https://aol.mnl.gov.hu/hwrview/allami-anyakonyvek-docs/192C26A79FA24EC4AD4406636B25571E/">Bense Rozália házassága, Tóalmás, 1919</a>
+          <p>November 28., 65. bejegyzés, 175. oldal. Rozália Tóth Pálhoz ment feleségül. A lap 1902. július 20-i születési dátumot közöl, és mindkét szülőjét néhaiként jelöli.</p>
+        </li>
+<li id="f-bense-maria" data-scope="bense" data-place="Tóalmás" data-year="1910">
+          <a href="https://adatbazisokonline.mnl.gov.hu/static/documents/allami-anyakonyvek-docs/image/pest/HU_MNL_PVL_XXXIII_0001_a_0174_a_0003/85E5D95B1FBA4A76D16248D56D6408F5.jpg">Bense Mária születése, Tóalmás, 1910</a>
+          <p>Magyar Nemzeti Levéltár, HU-MNL-PML-XXXIII.1.a.-174.-a-3., 386. kép, 100. bejegyzés. Szülei Bense Mihály és Szécsi Erzsébet.</p>
+        </li>
+<li id="f-bense-terezia" data-scope="bense" data-place="Tóalmás" data-year="1908">
+          <a href="https://aol.mnl.gov.hu/hwrview/allami-anyakonyvek-docs/BA9C535599EF43D4C7517D812CF023E1/">Bense Terézia születése, Tóalmás, 1908</a>
+          <p>A 323. kép 62. bejegyzésében ugyanaz a szülőpár szerepel.</p>
+        </li>
+<li id="f-bense-terezia-halal" data-scope="bense" data-place="Tóalmás" data-year="1917">
+          <a href="https://aol.mnl.gov.hu/hwrview/allami-anyakonyvek-docs/93ED279CA13345E90A23329753D7E8CE/">Bense Terézia halotti bejegyzése, Tóalmás, 1917</a>
+          <p>146. kép, 7. bejegyzés. A család Boldogkátapusztán lakott. Az édesapa néhaiként szerepel, Szécsi Erzsébet özvegyként jelentette be a halálesetet januárban.</p>
+        </li>
+<li id="f-szecsi-pal-halal" data-scope="bense" data-place="Tóalmás" data-year="1926">
+          <a href="https://aol.mnl.gov.hu/hwrview/allami-anyakonyvek-docs/09619C61392E4DDD7646B0EDC51A00E2/">Szécsi Pál halála, Tóalmás, 1926</a>
+          <p>275. kép, 23. bejegyzés. Április 12-én halt meg, 78 évesen. Mezőgazdasági cselédként szerepel, felesége Fekete Rozália.</p>
+        </li>
+<li id="f-fekete-rozalia-halal" data-scope="bense" data-place="Tóalmás" data-year="1936">
+          <a href="https://aol.mnl.gov.hu/hwrview/allami-anyakonyvek-docs/13ADE3D8F19C466965837142B2F3896E/">Fekete Rozália halála, Tóalmás, 1936</a>
+          <p>129. kép, 47. bejegyzés. December 17-én, 81 évesen halt meg. Szécsi Pál özvegye, apja Fekete András. Anyja nevét ismeretlenként jegyezték be.</p>
+        </li>
+<li id="f-szecsi-istvan-kereszteles" data-scope="bense" data-place="Jásztelek" data-year="1881">
+          <a href="https://www.familysearch.org/ark:/61903/3:1:9398-NWW7-V?view=explore">Szécsi István keresztelése, Jásztelek, 1881</a>
+          <p>Római katolikus anyakönyv, DGS 004552468, 129. kép. A bejegyzés Szécsi Pált és Fekete Rozált nevezi meg szülőként. <a href="https://www.familysearch.org/ark:/61903/1:1:X6JY-P8Z">FamilySearch-index</a></p>
+        </li>
+<li id="f-szecsi-istvan-hazassag" data-scope="bense" data-place="Tóalmás" data-year="1904">
+          <a href="https://aol.mnl.gov.hu/hwrview/allami-anyakonyvek-docs/CCDE4B1AC2BD44A18D7FD8157467EF30/">Szécsi István házassági bejegyzése, Tóalmás, 1904</a>
+          <p>209-r. oldal, 22. bejegyzés, október 24. A vőlegény 1881. augusztus 10-én született Jászteleken és béresként dolgozott. Szülei Szécsi Pál gulyás és Fekete Rozália. A család Boldogkátapusztán lakott.</p>
+        </li>
+<li id="f-szecsi-mihaly-hazassag" data-scope="bense" data-place="Tóalmás" data-year="1923">
+          <a href="https://aol.mnl.gov.hu/hwrview/allami-anyakonyvek-docs/16C500B8F19645EADAD491B17690C71F/">Szécsi Mihály házassága, Tóalmás, 1923</a>
+          <p>222. kép, 7. bejegyzés. Szécsi Mihály kocsis, Szécsi Pál és Fekete Rozália fia. Október 19-én kötött házasságot.</p>
+        </li>
+<li id="f-szecsi-erzsebet" data-scope="bense" data-place="Tóalmás" data-year="1917">
+          <a href="https://aol.mnl.gov.hu/hwrview/allami-anyakonyvek-docs/89BE586F38FC4E262D8286CE4F4D7D3B/">Szécsi Erzsébet halotti bejegyzése, Tóalmás, 1917</a>
+          <p>A 148. kép 24. bejegyzése szerint 1917. március 5-én, 32 évesen halt meg. Bense Mihály özvegye volt. A szülőknél Szécsi Pál és Fekete Rozál szerepel. <a href="https://aol.mnl.gov.hu/static/documents/allami-anyakonyvek-docs/image/pest/HU_MNL_PVL_XXXIII_0001_a_0174_c_0003/89BE586F38FC4E262D8286CE4F4D7D3B.jpg">Az eredeti lap képe</a></p>
+        </li>
+<li id="f-mezes" data-scope="mezes" data-place="Budapest (Józsefváros)" data-year="1941">
+          <span class="tag">Anyakönyvi kép · a családi kapcsolat ellenőrzésre vár</span>
+          <a href="https://www.familysearch.org/ark:/61903/3:1:S3HY-DR6Q-Q42?view=explore">A Mézes–Bense névpár és a Kis Fuvaros utcai cím, 1941</a>
+          <p>Budapest VIII., 129. kép, legfelső sor. A két hónapos Mézes Ferenc szüleiként Mézes Ferencet és Bense Máriát jegyezték be. A cím helyes olvasata Kis Fuvaros utca 10. A bejelentő aláírása Mézes Ferencné. Mézes Klárával a kapcsolat még vizsgálandó.</p>
+          <p><a href="https://www.familysearch.org/ark:/61903/1:1:6CTH-LY1B">Kereshető névmutató</a></p>
+        </li>
+<li id="f-komaromi-lapok" data-scope="mezes" data-place="Komárom" data-year="1944">
+          <span class="tag">Újságoldal · azonosítási jelölt</span>
+          <a href="https://www.jmvk-komarom.hu/wp-content/uploads/2020/12/kl1944_34.pdf#page=4">Komáromi Lapok, 1944. augusztus 19. · 4. oldal</a>
+          <p>A komáromi újság egyik közgyűlési névsorában szerepel Mézes Ferenc. A név és a település illik a családi nyomhoz. A lap alapján a rokoni kapcsolat még nyitott.</p>
+        </li>
+<li id="f-erdi-olvasokor" data-scope="mezes" data-place="Érd">
+          <span class="tag">Helytörténeti visszaemlékezés · névazonosság</span>
+          <a href="https://www.csukalib.hu/download/ht/ht_1.pdf#page=11">Az érdi Újtelepi Olvasókör könyvtárosa · 11. PDF-oldal</a>
+          <p>Érden egy Mézes Ferenc vezette az olvasókör könyvtárát. Az ugyanott említett MÁV-asztalos Csonkás János volt. A visszaemlékezés nem kapcsolja az érdi Mézes Ferencet a komáromi családhoz.</p>
+        </li>
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+      </ul>
+    </section>
+
+    <section class="part" id="lefedettseg" aria-labelledby="matrix-title">
+      <div class="section-heading">
+        <h2 id="matrix-title">Lefedettség nemzedékenként</h2>
+        <p>A nevező a lehetséges felmenői helyek száma. A családi közlések beleszámítanak, a jelöltek külön jelennek meg.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="matrix">
+          <caption>A három testvér közös felmenői. Egy cella kiválasztásával az adott ág és nemzedék nyílik meg a legyezőben.</caption>
+          <thead id="matrix-head"></thead>
+          <tbody id="matrix-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="part" id="kerdesek" aria-labelledby="gaps-title">
+      <div class="section-heading">
+        <h2 id="gaps-title">Nyitott kérdések</h2>
+        <p>Minden nyomhoz megadjuk, milyen irat segíthet eldönteni a kérdést.</p>
+      </div>
+      <div class="cards"><article class="panel" data-scope="varga">
+          <span class="tag">Varga–Feller és Tengelics–Nagy</span>
+          <h3>A rábacsanaki apai ág</h3>
+          <p>Varga Imre és Feller Mária házassági irata Varga Imre szüleihez vezethet. A Tengelics család következő nemzedékét az <a href="#rabacsanaki-eskuvo">1891-es rábacsanaki házassági lap</a> igazolja.</p>
+        </article>
+<article class="panel" data-scope="mezes">
+          <span class="tag">Mézes–Kemenczky</span>
+          <h3>Melyik évben született Mézes Ferenc?</h3>
+          <p>A családban 1905 és 1915 is elhangzott. Mézes Sándor 1942-es gyászjelentése Kemenczky Júliát a feleségeként és Ferencet a fiaként sorolja fel. A családi azonosítást Ferenc saját születési vagy házassági bejegyzése teheti bizonyossá.</p>
+          <p><a href="#mezes-sandor-gyaszjelentes">A gyászjelentés története</a></p>
+        </article>
+        
+        
+        
+        
+      </div>
+    </section>
+
+    <footer>A Mézes–Varga család története · Családi karácsonyi kiadás</footer>
+  </main>
+  <script src="atlas-geometry.js?v=20261217"></script>
+  <script src="atlas-data.js?v=polgar-telek-felmenok"></script>
+  <script src="atlas.js?v=20261217"></script>
+  <script>
+    'use strict';
+
+    const branches = [
+  {
+    "id": "varga",
+    "label": "Varga–Feller"
+  },
+  {
+    "id": "tengelics",
+    "label": "Tengelics–Nagy"
+  },
+  {
+    "id": "mezes",
+    "label": "Mézes–Kemenczky"
+  },
+  {
+    "id": "bense",
+    "label": "Bense–Szécsi"
+  }
+];
+    const people = {
+  "2": {
+    "id": "p4",
+    "name": "Varga László",
+    "note": "Szülei azonosítása a családi közlésen alapul."
+  },
+  "3": {
+    "id": "p5",
+    "name": "Mézes Klára"
+  },
+  "4": {
+    "id": "p8",
+    "name": "Varga Béla",
+    "born": "1911",
+    "died": "1966",
+    "birthplace": "Rábacsanak",
+    "basis": "Anyakönyvi kép és index",
+    "note": "Az 1937-es házasság és a halotti index is támogatja az azonosítást.",
+    "sources": [
+      "f-varga",
+      "f-hazassag",
+      "f-halal"
+    ]
+  },
+  "5": {
+    "id": "p9",
+    "name": "Tengelics Mária",
+    "born": "1910",
+    "birthplace": "Rábacsanak",
+    "basis": "Anyakönyvi kép",
+    "note": "Az apja a születési és a házassági bejegyzésben is Tengelics János.",
+    "sources": [
+      "f-tengelics",
+      "f-hazassag"
+    ]
+  },
+  "6": {
+    "id": "p10",
+    "name": "Mézes Ferenc",
+    "born": "1905? vagy 1915?",
+    "died": "1989",
+    "birthplace": "Komárom?",
+    "note": "A születési hely és az asztalos foglalkozás családi közlés. Mézes Sándor gyászjelentésében szerepel egy Ferenc nevű fiú. Az anya neve alapján az egyezés erős, Ferenc saját iratával ellenőrizendő.",
+    "sources": [
+      "f-mezes",
+      "f-mezes-sandor-gyasz"
+    ]
+  },
+  "7": {
+    "id": "p11",
+    "name": "Bense Mária",
+    "born": "1910",
+    "died": "1995",
+    "birthplace": "Tóalmás (Boldogkátapuszta)",
+    "basis": "Születési anyakönyvi kép",
+    "note": "Október 8-án született. Szülei Bense Mihály és Szécsi Erzsébet. A budapesti halotti iratban szereplő azonos nevű anya kutatási jelölt.",
+    "sources": [
+      "f-bense-maria",
+      "f-mezes"
+    ]
+  },
+  "8": {
+    "id": "p16",
+    "name": "Varga Imre",
+    "born": "1865–1866?",
+    "birthplace": "Rábacsanak",
+    "children": "Legalább 2",
+    "basis": "Anyakönyvi kép",
+    "note": "A születési év az iratokban közölt életkorból becsült. József születésekor (1898) földműves, Béla születésekor (1911) napszámos.",
+    "sources": [
+      "f-jozsef",
+      "f-varga"
+    ]
+  },
+  "9": {
+    "id": "p17",
+    "name": "Feller Mária",
+    "born": "1875",
+    "birthplace": "Árpás",
+    "children": "Legalább 2",
+    "basis": "Anyakönyvi kép",
+    "note": "Rábacsanakon élt. 1898-ban háztartásbeli. A családi közlésben Fellner alakban is szerepel.",
+    "sources": [
+      "f-feller-kereszteles",
+      "f-jozsef",
+      "f-varga",
+      "f-halal"
+    ]
+  },
+  "10": {
+    "id": "p18",
+    "name": "Tengelics János",
+    "born": "1864",
+    "birthplace": "Rábacsanak",
+    "basis": "Anyakönyvi képek",
+    "note": "Január 24-én keresztelték. Szülei Tengelics István és Balogh Teréz. 1891. február 3-án Nagy Ilonát vette feleségül.",
+    "sources": [
+      "f-tengelics-janos-kereszteles",
+      "f-tengelics-nagy-hazassag",
+      "f-tengelics",
+      "f-hazassag"
+    ]
+  },
+  "11": {
+    "id": "p19",
+    "name": "Nagy Ilona",
+    "born": "1873",
+    "birthplace": "Rábacsanak",
+    "basis": "Anyakönyvi képek",
+    "note": "November 12-én született és Ilka néven keresztelték. Szülei Nagy Imre és Posgai Erzsébet.",
+    "sources": [
+      "f-nagy-ilona-kereszteles",
+      "f-tengelics-nagy-hazassag",
+      "f-tengelics",
+      "f-hazassag"
+    ]
+  },
+  "13": {
+    "id": "p21",
+    "name": "Kemenczky Júlia",
+    "note": "A családi emlékezet szerint Mézes Ferenc anyja. A komáromi, 1869-ben született Kemenczky Julianna az erős azonosítási jelölt.",
+    "sources": [
+      "f-mezes-sandor-gyasz",
+      "f-kemenczky-julianna-kereszteles",
+      "f-kemenczky-julianna-halal"
+    ]
+  },
+  "14": {
+    "id": "p22",
+    "name": "Bense Mihály",
+    "born": "1880",
+    "birthplace": "Pusztamonostor",
+    "children": "Legalább 3",
+    "basis": "Anyakönyvi képek",
+    "note": "Október 4-én született. Szülei Bense Mihály és Rankó Teréz. Évi díjas mezőgazdasági cselédként szerepel az 1901-es esküvői lapon. Feleségét 1917 januárjában már özvegyként jegyezték be.",
+    "sources": [
+      "f-bense-szecsi-hazassag",
+      "f-bense-rozalia-szuletes",
+      "f-bense-maria",
+      "f-bense-terezia",
+      "f-bense-terezia-halal"
+    ]
+  },
+  "15": {
+    "id": "p23",
+    "name": "Szécsi Erzsébet",
+    "born": "1884",
+    "died": "1917",
+    "birthplace": "Szentlőrinckáta",
+    "children": "Legalább 3",
+    "basis": "Anyakönyvi képek",
+    "note": "A házassági lap szerint szeptember 27-én született. Tóalmáson 1917. március 5-én, 32 évesen halt meg. Szülei Szécsi Pál és Fekete Rozál.",
+    "sources": [
+      "f-bense-szecsi-hazassag",
+      "f-bense-rozalia-szuletes",
+      "f-bense-maria",
+      "f-bense-terezia",
+      "f-szecsi-erzsebet"
+    ]
+  },
+  "18": {
+    "id": "p34",
+    "name": "Feller Móricz",
+    "born": "1843",
+    "birthplace": "Árpás? (keresztelés)",
+    "basis": "Anyakönyvi kép",
+    "note": "Árpáson keresztelték meg. 1874-ben itt vette feleségül Sámson Erzsébetet.",
+    "sources": [
+      "f-moricz-kereszteles",
+      "f-arpas-hazassag",
+      "f-feller-kereszteles"
+    ]
+  },
+  "19": {
+    "id": "p35",
+    "name": "Sámson Erzsébet",
+    "born": "1850?",
+    "birthplace": "Árpás?",
+    "basis": "Anyakönyvi kép",
+    "note": "Feller Mária anyja. Az 1874-es házassági sorban 18 éves. Az azonos szülők 1850-ben megkeresztelt Erzsébet nevű lánya ekkor 23 éves lett volna.",
+    "sources": [
+      "f-arpas-hazassag",
+      "f-samson-kereszteles",
+      "f-feller-kereszteles"
+    ]
+  },
+  "20": {
+    "id": "p36",
+    "name": "Tengelics István",
+    "basis": "Anyakönyvi képek",
+    "note": "Tengelits alakban szerepel. János apja, az esküvői lapon gazdaként szerepel.",
+    "sources": [
+      "f-tengelics-nagy-hazassag",
+      "f-tengelics-janos-kereszteles"
+    ]
+  },
+  "21": {
+    "id": "p37",
+    "name": "Balogh Teréz",
+    "basis": "Anyakönyvi képek",
+    "note": "Tengelics János anyja. A latin keresztelési sorban Theresia Balog alakban szerepel.",
+    "sources": [
+      "f-tengelics-nagy-hazassag",
+      "f-tengelics-janos-kereszteles"
+    ]
+  },
+  "22": {
+    "id": "p38",
+    "name": "Nagy Imre",
+    "basis": "Anyakönyvi képek",
+    "note": "Nagy Ilona apja. Lánya keresztelésekor földműves gazdaként jegyezték be.",
+    "sources": [
+      "f-tengelics-nagy-hazassag",
+      "f-nagy-ilona-kereszteles"
+    ]
+  },
+  "23": {
+    "id": "p39",
+    "name": "Posgai Erzsébet",
+    "basis": "Anyakönyvi képek",
+    "note": "Nagy Ilona anyja. Lánya esküvői és keresztelési lapja egyaránt megnevezi.",
+    "sources": [
+      "f-tengelics-nagy-hazassag",
+      "f-nagy-ilona-kereszteles"
+    ]
+  },
+  "28": {
+    "id": "p44",
+    "name": "Bense Mihály (idősebb)",
+    "born": "1856",
+    "birthplace": "Zsámbok",
+    "children": "Legalább 2",
+    "basis": "Anyakönyvi képek",
+    "note": "Mezőgazdasági cseléd. Rankó Teréz férje, Mihály és József apja. 1908-ban Pusztamonostoron Punyi Terézzel házasodott össze. Szülei Bense Mihály és Balogh Veronika.",
+    "sources": [
+      "f-bense-szecsi-hazassag",
+      "f-bense-mihaly-1908",
+      "f-bense-jozsef-1887"
+    ]
+  },
+  "29": {
+    "id": "p45",
+    "name": "Rankó Teréz",
+    "born": "1855–1856?",
+    "died": "1907",
+    "children": "Legalább 2",
+    "basis": "Anyakönyvi képek",
+    "note": "Mihály és József anyja. Pusztamonostoron halt meg, 51 évesen. Szülei Rankó László és Kocsis Terézia.",
+    "sources": [
+      "f-bense-szecsi-hazassag",
+      "f-ranko-terez-1907",
+      "f-bense-jozsef-1887"
+    ]
+  },
+  "30": {
+    "id": "p46",
+    "name": "Szécsi Pál",
+    "born": "1847–1848?",
+    "died": "1926",
+    "children": "Legalább 3",
+    "basis": "Anyakönyvi képek",
+    "note": "1904-ben gulyásként dolgozott Boldogkátapusztán. 1926-ban mezőgazdasági cselédként jegyezték be. Tóalmáson 1926. április 12-én, 78 évesen halt meg. A születési év az életkorból becsült adat.",
+    "sources": [
+      "f-szecsi-pal-halal",
+      "f-szecsi-erzsebet",
+      "f-bense-szecsi-hazassag",
+      "f-szecsi-istvan-hazassag",
+      "f-szecsi-mihaly-hazassag"
+    ]
+  },
+  "31": {
+    "id": "p47",
+    "name": "Fekete Rozália",
+    "born": "1854–1855?",
+    "died": "1936",
+    "children": "Legalább 3",
+    "basis": "Anyakönyvi képek",
+    "note": "Erzsébet halotti lapján Rozálként szerepel. Tóalmáson 1936. december 17-én, 81 évesen halt meg. Apja Fekete András. A születési év az életkorból becsült adat.",
+    "sources": [
+      "f-fekete-rozalia-halal",
+      "f-szecsi-erzsebet",
+      "f-szecsi-istvan-hazassag",
+      "f-szecsi-mihaly-hazassag"
+    ]
+  },
+  "36": {
+    "id": "p68",
+    "name": "Feller János",
+    "basis": "Anyakönyvi kép",
+    "note": "Feller Móricz apja az árpási házassági és keresztelési bejegyzés szerint.",
+    "sources": [
+      "f-arpas-hazassag",
+      "f-moricz-kereszteles"
+    ]
+  },
+  "37": {
+    "id": "p69",
+    "name": "Csizmazia Zsuzsanna",
+    "basis": "Anyakönyvi kép",
+    "note": "Feller Móricz anyja az árpási házassági és keresztelési bejegyzés szerint.",
+    "sources": [
+      "f-arpas-hazassag",
+      "f-moricz-kereszteles"
+    ]
+  },
+  "38": {
+    "id": "p70",
+    "name": "Sámson László",
+    "born": "1799",
+    "birthplace": "Árpás (keresztelés)",
+    "basis": "Anyakönyvi képek",
+    "note": "Május 20-án keresztelték. 1841-ben Árpáson vette feleségül Gerebenits Erzsébetet. Mindkét bejegyzés Sámson Györgyöt és Élő Ilonát nevezi meg szüleiként.",
+    "sources": [
+      "f-samson-laszlo-kereszteles",
+      "f-samson-gerebenits-hazassag",
+      "f-arpas-hazassag"
+    ]
+  },
+  "39": {
+    "id": "p71",
+    "name": "Gerebenits Erzsébet",
+    "basis": "Anyakönyvi képek",
+    "note": "Sámson László felesége. Az 1841-es árpási házassági bejegyzés Gerebenits Mihály és Szabó Judit lányaként nevezi meg.",
+    "sources": [
+      "f-samson-gerebenits-hazassag",
+      "f-arpas-hazassag",
+      "f-samson-kereszteles"
+    ]
+  },
+  "56": {
+    "id": "p88",
+    "name": "Bense Mihály",
+    "born": "1832",
+    "birthplace": "Zsámbok (keresztelés)",
+    "basis": "Anyakönyvi képek",
+    "note": "Az 1856-ban Zsámbokon született Bense Mihály apja. Saját keresztelési lapja és 1850-es házassági bejegyzése Bense Györgyöt és Holló Erzsébetet nevezi meg szüleiként.",
+    "sources": [
+      "f-bense-mihaly-1908",
+      "f-bense-mihaly-1832"
+    ]
+  },
+  "57": {
+    "id": "p89",
+    "name": "Balogh Veronika",
+    "basis": "Anyakönyvi képek",
+    "note": "Az 1856-ban Zsámbokon született Bense Mihály anyja. A fiú 1908-as házassági bejegyzésében is szerepel.",
+    "sources": [
+      "f-bense-mihaly-1908"
+    ]
+  },
+  "58": {
+    "id": "p90",
+    "name": "Rankó László",
+    "born": "1824–1825?",
+    "basis": "Anyakönyvi képek",
+    "note": "Rankó Terézia apja. 1849-ben 24 éves özvegy csizmadia volt. Szülei Rankó József és Harmath Ágnes.",
+    "sources": [
+      "f-ranko-terez-1907",
+      "f-ranko-kocsis-1849"
+    ]
+  },
+  "59": {
+    "id": "p91",
+    "name": "Kocsis Terézia",
+    "born": "1829–1830?",
+    "basis": "Anyakönyvi képek",
+    "note": "Rankó Terézia anyja. 1849-ben 19 évesen ment férjhez. Apja Kocsis József, anyja Rozália. Rozália vezetékneve még ellenőrzésre vár.",
+    "sources": [
+      "f-ranko-terez-1907",
+      "f-ranko-kocsis-1849"
+    ]
+  },
+  "62": {
+    "id": "p94",
+    "name": "Fekete András",
+    "basis": "Halotti anyakönyvi kép",
+    "note": "Fekete Rozália apja az 1936-os tóalmási halotti bejegyzés szerint.",
+    "sources": [
+      "f-fekete-rozalia-halal"
+    ]
+  },
+  "76": {
+    "id": "p140",
+    "name": "Sámson György",
+    "basis": "Anyakönyvi képek",
+    "note": "Sámson László apja. Fia 1799-es keresztelésekor Árpáson zsellérként szerepel, latinul Georgius Samson.",
+    "sources": [
+      "f-samson-laszlo-kereszteles",
+      "f-samson-gerebenits-hazassag"
+    ]
+  },
+  "77": {
+    "id": "p141",
+    "name": "Élő Ilona",
+    "basis": "Anyakönyvi képek",
+    "note": "Sámson László anyja. Fia 1799-es keresztelésekor latinul Helena Élőként szerepel.",
+    "sources": [
+      "f-samson-laszlo-kereszteles",
+      "f-samson-gerebenits-hazassag"
+    ]
+  },
+  "78": {
+    "id": "p142",
+    "name": "Gerebenits Mihály",
+    "born": "1767–1768?",
+    "basis": "Anyakönyvi képek",
+    "note": "Gerebenits Erzsébet apja. 1816-ban 48 éves özvegy zsellérként vette feleségül Szabó Juditot Árpáson. A születési év az életkorból becsült adat.",
+    "sources": [
+      "f-samson-gerebenits-hazassag",
+      "f-gerebenits-szabo-hazassag"
+    ]
+  },
+  "79": {
+    "id": "p143",
+    "name": "Szabó Judit",
+    "born": "1780–1781?",
+    "basis": "Anyakönyvi képek",
+    "note": "Gerebenits Erzsébet anyja. Bősze József özvegye volt, amikor 1816-ban, a bejegyzés szerint 35 évesen, férjhez ment Gerebenits Mihályhoz. A születési év az életkorból becsült adat.",
+    "sources": [
+      "f-samson-gerebenits-hazassag",
+      "f-gerebenits-szabo-hazassag"
+    ]
+  },
+  "112": {
+    "id": "p176",
+    "name": "Bense György",
+    "basis": "Anyakönyvi képek",
+    "note": "Az 1832-ben Zsámbokon keresztelt Bense Mihály apja. A keresztelési lapon Georgius Bense alakban szerepel.",
+    "sources": [
+      "f-bense-mihaly-1832"
+    ]
+  },
+  "113": {
+    "id": "p177",
+    "name": "Holló Erzsébet",
+    "basis": "Anyakönyvi képek",
+    "note": "Az 1832-ben Zsámbokon keresztelt Bense Mihály anyja. A keresztelési lapon Elisabetha Holló, fia 1850-es házassági lapján Holló Erzsébet.",
+    "sources": [
+      "f-bense-mihaly-1832"
+    ]
+  },
+  "116": {
+    "id": "p180",
+    "name": "Rankó József",
+    "basis": "Házassági anyakönyvi kép",
+    "note": "Rankó László apja a fia 1849-es jászfelsőszentgyörgyi esküvői lapján.",
+    "sources": [
+      "f-ranko-kocsis-1849"
+    ]
+  },
+  "117": {
+    "id": "p181",
+    "name": "Harmath Ágnes",
+    "basis": "Házassági anyakönyvi kép",
+    "note": "Rankó László anyja a fia 1849-es jászfelsőszentgyörgyi esküvői lapján.",
+    "sources": [
+      "f-ranko-kocsis-1849"
+    ]
+  },
+  "118": {
+    "id": "p182",
+    "name": "Kocsis József",
+    "basis": "Házassági anyakönyvi kép",
+    "note": "Kocsis Teréz apja a lánya 1849-es jászfelsőszentgyörgyi esküvői lapján. A bejegyzésben Kotsis alakban szerepel.",
+    "sources": [
+      "f-ranko-kocsis-1849"
+    ]
+  }
+};
+    const generationNames = ['Kiindulópont', 'Szülők', 'Nagyszülők', 'Dédszülők', 'Ükszülők', 'Szépszülők', '6. nemzedék', '7. nemzedék', '8. nemzedék'];
+    const ids = Array.from({ length: 2 ** generationNames.length - 1 }, (_, index) => index + 1);
+    const depth = id => Math.floor(Math.log2(id));
+    const branchOf = id => depth(id) >= 2 ? branches[Math.floor(id / 2 ** (depth(id) - 2)) - 4] : undefined;
+    const missing = id => {
+      const child = people[Math.floor(id / 2)];
+      return id > 1 && !people[id] && Boolean(child && !child.candidate);
+    };
+    const byId = id => document.getElementById(id);
+    const canvas = byId('fan');
+    const context = canvas.getContext('2d');
+    const panel = byId('szemely');
+    let activeBranch = 'all';
+    let selected = 1;
+    let cursor = 1;
+    const rootPeople = {
+  "Varga Balázs": {
+    "id": "p2",
+    "name": "Varga Balázs",
+    "children": "2",
+    "default": true
+  },
+  "Péter": {
+    "id": "p-peter",
+    "name": "Péter",
+    "note": "A testvéri kapcsolat családi közlésen alapul.",
+    "default": false
+  },
+  "Zoltán": {
+    "id": "p-zoltan",
+    "name": "Zoltán",
+    "note": "A testvéri kapcsolat családi közlésen alapul.",
+    "default": false
+  }
+};
+    let rootName = "Varga Balázs";
+    let shapes = [];
+
+    function nodeName(id) {
+      if (id === 1) return rootName;
+      if (people[id]) return people[id].name;
+      const child = people[Math.floor(id / 2)];
+      return child ? child.name + (id % 2 ? ' anyja' : ' apja') : 'Ismeretlen felmenő';
+    }
+
+    function visible(id) {
+      const branch = branchOf(id);
+      return activeBranch === 'all' || !branch || branch.id === activeBranch;
+    }
+
+    function status(id) {
+      if (id === 1) return 'Kiindulópont';
+      if (missing(id)) return 'Keresendő szülő';
+      if (people[id]?.candidate) return 'Kutatási jelölt';
+      return people[id]?.basis || 'Családi közlés';
+    }
+
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const theme = byId('theme');
+      theme.setAttribute('aria-pressed', String(dark));
+      theme.textContent = dark ? 'Világos mód' : 'Sötét mód';
+      drawFan();
+    }
+
+    function drawFan() {
+      if (!context) return;
+      const theme = getComputedStyle(document.documentElement);
+      const color = key => theme.getPropertyValue('--' + key).trim();
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 3) * bounds.width / 760;
+      canvas.width = Math.round(760 * ratio);
+      canvas.height = Math.round(425 * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      shapes = [];
+      const center = { x: 380, y: 380 };
+      const steps = [0, ...Array.from({ length: generationNames.length }, (_, ring) =>
+        48 + (359 - 48) * ring / (generationNames.length - 1))];
+      const first = Math.PI;
+      const span = Math.PI;
+      for (const id of ids) {
+        const generation = depth(id);
+        const size = 2 ** generation;
+        const arc = span / size;
+        const angle = first + (id - size) * arc;
+        const inset = generation ? Math.min(.008, arc * .08) : 0;
+        const start = angle + inset;
+        const end = angle + arc - inset;
+        const inner = steps[generation] + (generation ? 2 : 0);
+        const outer = steps[generation + 1] - 2;
+        const shape = new Path2D();
+        shape.arc(center.x, center.y, outer, start, end);
+        if (inner) shape.arc(center.x, center.y, inner, end, start, true);
+        else shape.lineTo(center.x, center.y);
+        shape.closePath();
+
+        const branch = branchOf(id)?.id;
+        const isVisible = visible(id);
+        const person = people[id];
+        const candidate = Boolean(person?.candidate);
+        const isMissing = missing(id);
+        const available = Boolean(person || id === 1);
+        context.globalAlpha = isVisible ? 1 : .15;
+        context.fillStyle = available && !candidate ? color(branch || 'soft') : color('panel');
+        context.fill(shape);
+        if (isMissing || candidate) {
+          context.save();
+          context.clip(shape);
+          context.globalAlpha *= .45;
+          context.strokeStyle = color(isMissing ? 'muted' : branch);
+          context.lineWidth = 1.1;
+          const stripe = isMissing ? 8 : 13;
+          for (let x = -410; x < 760; x += stripe) {
+            context.beginPath();
+            context.moveTo(x, 425);
+            context.lineTo(x + 425, 0);
+            context.stroke();
+          }
+          context.restore();
+        }
+        context.strokeStyle = id === selected ? color('ink') : color('line');
+        context.lineWidth = id === selected ? 2.5 : 1;
+        if (candidate) context.setLineDash([4, 3]);
+        context.stroke(shape);
+        context.setLineDash([]);
+
+        if (isVisible && (available || isMissing)) {
+          const mid = start + (end - start) / 2;
+          const radius = id === 1 ? 12 : (inner + outer) / 2;
+          const textX = center.x + Math.cos(mid) * radius;
+          const textY = center.y + Math.sin(mid) * radius;
+          const surname = person?.name.split(' ')[0];
+          const text = id === 1 ? rootName : isMissing ? '?' : (generation < 3 ? person.name.split(' (')[0] : surname + (candidate ? '?' : ''));
+          context.save();
+          context.translate(textX, textY);
+          if (generation >= 3) {
+            const rotation = mid > Math.PI * 1.5 ? mid : mid - Math.PI;
+            context.rotate(rotation);
+          }
+          const fontSize = generation >= 7 ? 8 : generation >= 6 ? 11 : generation > 2 ? 14 : 16;
+          context.font = (generation > 2 ? '600 ' : '650 ') + fontSize + 'px system-ui';
+          context.fillStyle = branch && available && !candidate ? '#fff' : color('ink');
+          if (document.documentElement.dataset.theme === 'dark' && branch && available && !candidate) context.fillStyle = '#141a16';
+          context.textAlign = 'center';
+          context.textBaseline = 'middle';
+          context.fillText(text, 0, 0, generation > 2 ? outer - inner - 7 : generation === 2 ? 110 : 132);
+          context.restore();
+          shapes.push({ id, shape });
+        }
+        context.globalAlpha = 1;
+      }
+    }
+
+    function selectPerson(id, { moveFocus = false } = {}) {
+      if (!ids.includes(id) || (id > 1 && !people[id] && !missing(id))) return;
+      selected = cursor = id;
+      renderDetails();
+      drawFan();
+      if (moveFocus) panel.focus({ preventScroll: true });
+    }
+
+    function addText(parent, tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      parent.append(node);
+      return node;
+    }
+
+    function renderDetails() {
+      const detail = byId('person-detail');
+      const familyNav = byId('person-navigation');
+      detail.replaceChildren();
+      familyNav.replaceChildren();
+      const person = selected === 1 ? rootPeople[rootName] : people[selected];
+      addText(detail, 'span', status(selected), 'tag');
+      addText(detail, 'h3', nodeName(selected));
+      if (person) {
+        const knownChildren = person.children ?? (selected === 1 || person.candidate ? undefined : 'Legalább 1');
+        const facts = addText(detail, 'dl', '', 'person-facts');
+        for (const [label, value] of [
+          ['Születési év', person.born],
+          ['Halálozási év', person.died],
+          ['Születési hely', person.birthplace],
+          ['Ismert gyermekek', knownChildren]
+        ]) {
+          const item = addText(facts, 'div', '');
+          addText(item, 'dt', label);
+          addText(item, 'dd', value || '–');
+        }
+      }
+      addText(detail, 'p', [generationNames[depth(selected)], branchOf(selected)?.label].filter(Boolean).join(' · '));
+      if (person?.note) addText(detail, 'p', person.note);
+      if (selected === 1) addText(detail, 'p', 'A három nézőpont ugyanazt a közös felmenői fát mutatja. Az ábrán vagy a listában lehet megnyitni a részleteket.');
+      if (missing(selected)) addText(detail, 'p', 'Ehhez a szülőhöz egyelőre nincs név. A gyermek születési, házassági vagy halotti bejegyzése segíthet.');
+      if (person?.sources) {
+        const list = document.createElement('ul');
+        for (const key of person.sources) {
+          const record = byId(key).querySelector('a');
+          const line = document.createElement('li');
+          const link = addText(line, 'a', record.textContent);
+          link.href = '#' + key;
+          list.append(line);
+        }
+        detail.append(list);
+      }
+      const related = [[Math.floor(selected / 2), 'Leszármazott'], [selected * 2, 'Apa'], [selected * 2 + 1, 'Anya']];
+      for (const [id, label] of related) {
+        if (id < 1 || id > ids.length || (id !== 1 && !people[id] && !missing(id))) continue;
+        const button = addText(familyNav, 'button', label);
+        button.type = 'button';
+        button.title = nodeName(id);
+        button.addEventListener('click', () => selectPerson(id, { moveFocus: true }));
+      }
+    }
+
+    function applyFilter(branch, id = 1) {
+      activeBranch = branch;
+      for (const button of byId('filters').querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button.dataset.branch === activeBranch));
+      }
+      for (const card of document.querySelectorAll('#csaladfa [data-scope], #helyek [data-scope], #kerdesek [data-scope]')) {
+        card.hidden = branch !== 'all' && card.dataset.scope !== branch;
+      }
+      renderPeopleList();
+      selectPerson(id);
+    }
+
+    function renderPeopleList() {
+      const list = byId('person-list');
+      list.replaceChildren();
+      for (const id of ids.filter(id => id > 1 && visible(id) && (people[id] || missing(id)))) {
+        const button = addText(list, 'button', generationNames[depth(id)] + ' · ' + nodeName(id));
+        button.type = 'button';
+        button.addEventListener('click', () => selectPerson(id, { moveFocus: true }));
+      }
+    }
+
+    function filterLabel(parent, label, branch) {
+      if (branch) {
+        const dot = document.createElement('i');
+        dot.className = 'dot';
+        dot.style.setProperty('--dot', 'var(--' + branch.id + ')');
+        dot.setAttribute('aria-hidden', 'true');
+        parent.append(dot);
+      }
+      parent.append(document.createTextNode(label));
+    }
+
+    function renderFilters() {
+      for (const branch of [{ id: 'all', label: 'Minden ág' }, ...branches]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.branch = branch.id;
+        button.setAttribute('aria-pressed', String(branch.id === activeBranch));
+        filterLabel(button, branch.label, branch.id === 'all' ? undefined : branch);
+        button.addEventListener('click', () => applyFilter(branch.id, branch.id === 'all' ? 1 : branches.indexOf(branch) + 4));
+        byId('filters').append(button);
+      }
+    }
+
+    function renderMatrix() {
+      const head = document.createElement('tr');
+      addText(head, 'th', 'Nemzedék').scope = 'col';
+      for (const branch of branches) {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        filterLabel(th, branch.label, branch);
+        head.append(th);
+      }
+      addText(head, 'th', 'Összesen').scope = 'col';
+      byId('matrix-head').append(head);
+
+      for (let generation = 2; generation < generationNames.length; generation++) {
+        const row = document.createElement('tr');
+        addText(row, 'th', generationNames[generation]).scope = 'row';
+        const generationIds = ids.filter(id => depth(id) === generation);
+        for (const branch of branches) {
+          const slots = generationIds.filter(id => branchOf(id).id === branch.id);
+          const known = slots.filter(id => people[id] && !people[id].candidate).length;
+          const candidates = slots.filter(id => people[id]?.candidate).length;
+          const cell = document.createElement('td');
+          const label = known + ' / ' + slots.length + (candidates ? ' + ' + candidates + ' jelölt' : '');
+          const button = addText(cell, 'button', label);
+          button.type = 'button';
+          button.setAttribute('aria-label', branch.label + ', ' + generationNames[generation] + ', ' + label);
+          const bar = document.createElement('span');
+          bar.className = 'meter';
+          bar.setAttribute('aria-hidden', 'true');
+          const fill = document.createElement('i');
+          fill.style.setProperty('--dot', 'var(--' + branch.id + ')');
+          fill.style.width = known / slots.length * 100 + '%';
+          bar.append(fill);
+          button.append(bar);
+          button.addEventListener('click', () => {
+            const firstKnown = slots.find(id => people[id] && !people[id].candidate);
+            applyFilter(branch.id, firstKnown || slots.find(id => missing(id)) || slots.find(id => people[id]) || branches.indexOf(branch) + 4);
+            byId('csaladfa').scrollIntoView();
+            panel.focus({ preventScroll: true });
+          });
+          row.append(cell);
+        }
+        addText(row, 'td', generationIds.filter(id => people[id] && !people[id].candidate).length + ' / ' + generationIds.length);
+        byId('matrix-body').append(row);
+      }
+    }
+
+    function renderSearch() {
+      const input = byId('kereso');
+      const results = byId('talalatok');
+      const normalize = text => text.toLocaleLowerCase('hu').normalize('NFD').replace(/\p{M}/gu, '');
+      const showResults = () => {
+        results.replaceChildren();
+        const query = normalize(input.value.trim());
+        const hits = Object.keys(people).map(Number).filter(id => normalize(nodeName(id)).includes(query));
+        const expanded = query.length > 0;
+        results.hidden = !expanded;
+        input.setAttribute('aria-expanded', String(expanded));
+        if (!expanded) return;
+        const rootHits = Object.keys(rootPeople).filter(name => normalize(name).includes(query));
+        if (!hits.length && !rootHits.length) addText(results, 'p', 'Nincs találat.');
+        for (const name of rootHits) {
+          const button = addText(results, 'button', name);
+          button.type = 'button';
+          button.addEventListener('click', () => {
+            document.querySelectorAll('[data-root]').forEach(choice => {
+              if (choice.dataset.root === name) choice.click();
+            });
+            input.value = '';
+            showResults();
+            byId('csaladfa').scrollIntoView();
+            panel.focus({preventScroll:true});
+          });
+        }
+        for (const id of hits) {
+          const button = addText(results, 'button', nodeName(id));
+          button.type = 'button';
+          button.addEventListener('click', () => {
+            input.value = '';
+            showResults();
+            applyFilter(branchOf(id)?.id || 'all', id);
+            byId('csaladfa').scrollIntoView();
+            panel.focus({ preventScroll: true });
+          });
+        }
+      };
+      input.addEventListener('input', showResults);
+      input.addEventListener('focus', showResults);
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Enter') results.querySelector('button')?.click();
+      });
+      input.parentElement.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          input.value = '';
+          showResults();
+          input.focus();
+        }
+      });
+      input.parentElement.addEventListener('focusout', event => {
+        if (!input.parentElement.contains(event.relatedTarget)) {
+          results.hidden = true;
+          input.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    canvas.addEventListener('click', event => {
+      const rect = canvas.getBoundingClientRect();
+      const point = [(event.clientX - rect.left) * canvas.width / rect.width,
+                     (event.clientY - rect.top) * canvas.height / rect.height];
+      const hit = shapes.find(({ shape }) => context.isPointInPath(shape, ...point));
+      if (hit) {
+        selectPerson(hit.id);
+        if (matchMedia('(max-width: 730px)').matches) panel.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    canvas.addEventListener('keydown', event => {
+      const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' '];
+      if (!keys.includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === 'Enter' || event.key === ' ') {
+        selectPerson(cursor, { moveFocus: true });
+        return;
+      }
+      const neighbors = shapes.map(item => item.id);
+      if (event.key === 'ArrowUp') cursor = [cursor * 2 + Number(event.shiftKey)].find(id => neighbors.includes(id)) || cursor;
+      if (event.key === 'ArrowDown') cursor = neighbors.includes(Math.floor(cursor / 2)) ? Math.floor(cursor / 2) : cursor;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        const ring = neighbors.filter(id => depth(id) === depth(cursor));
+        cursor = ring[ring.indexOf(cursor) + (event.key === 'ArrowLeft' ? -1 : 1)] || cursor;
+      }
+      selectPerson(cursor);
+    });
+
+    for (const button of document.querySelectorAll('[data-root]')) {
+      button.addEventListener('click', () => {
+        rootName = button.dataset.root;
+        for (const other of document.querySelectorAll('[data-root]')) other.setAttribute('aria-pressed', String(button === other));
+        applyFilter('all');
+      });
+    }
+
+    const darkMode = matchMedia('(prefers-color-scheme: dark)');
+    let themeOverridden = false;
+    darkMode.addEventListener('change', event => {
+      if (!themeOverridden) setTheme(event.matches);
+    });
+    byId('theme').addEventListener('click', () => {
+      themeOverridden = true;
+      setTheme(document.documentElement.dataset.theme !== 'dark');
+    });
+    new ResizeObserver(drawFan).observe(canvas);
+
+    byId('named-metric').textContent = Object.values(people).filter(person => !person.candidate).length + ' / ' + (ids.length - 1);
+    byId('depth-metric').textContent = Math.max(...Object.keys(people).map(id => depth(Number(id))));
+    byId('source-metric').textContent = byId('forrasok-items').children.length;
+    byId('gap-metric').textContent = ids.filter(missing).length;
+    renderFilters();
+    renderMatrix();
+    renderSearch();
+    applyFilter('all');
+    const collectionTypes = {
+      birth: 'Születés, keresztelés', marriage: 'Házasság', residence: 'Lakóhely',
+      work: 'Munkavégzés', death: 'Halálozás', study: 'Iskola'
+    };
+    const branchName = id => branches.find(branch => branch.id === id)?.label || '';
+    const documentItems = new Map([...byId('forrasok-items').children].map(item => [item.id, item]));
+    const atlasData = window.familyAtlasData;
+    if (atlasData) {
+      const eventRows = atlasData.events.map(([place, type, year, ids, description, sources, uncertainty]) => [
+        atlasData.places[place][0], type, year, ids, description, sources, uncertainty
+      ]);
+      eventRows.push(...[]);
+      for (const [place, type, year, ids, description, sources, uncertainty] of eventRows) {
+        const branch = ids.map(id => typeof id === 'number' ? branchOf(id)?.id : atlasData.relatives[id]?.branch).find(Boolean);
+        const item = addText(byId('esemenyek-items'), 'li', '');
+        item.dataset.scope = branch || '';
+        item.dataset.place = place;
+        item.dataset.type = type;
+        item.dataset.year = year ?? '';
+        item.dataset.people = ids.map(id => people[id]?.name || atlasData.relatives[id]?.name).filter(Boolean).join(' ');
+        addText(item, 'h3', collectionTypes[type]);
+        addText(item, 'p', description);
+        if (uncertainty) addText(item, 'p', uncertainty);
+        if (sources.length) {
+          const links = addText(item, 'p', '');
+          for (const [index, id] of sources.entries()) {
+            if (index) links.append(' · ');
+            const source = documentItems.get(id);
+            if (source) addText(links, 'a', source.querySelector('a').textContent).href = '#' + id;
+          }
+        }
+      }
+    }
+
+    const compareHu = new Intl.Collator('hu', {numeric: true, sensitivity: 'base'}).compare;
+    const fold = value => value.toLocaleLowerCase('hu').normalize('NFD').replace(/\p{M}/gu, '');
+    function setupCollection(id) {
+      const section = byId(id);
+      const list = byId(id + '-items');
+      const controls = section.querySelector('.collection-controls');
+      const [query, scope, place, sort, type, from, to] = ['query','branch','place','sort','type','from','to'].map(key => controls.querySelector('[data-' + key + ']'));
+      const status = section.querySelector('[data-status]');
+      const items = [...list.children].map((node, index) => {
+        const {year, place, scope, type, people} = node.dataset;
+        const places = (place || '').split('|').filter(Boolean);
+        const years = (year || '').split(',').filter(Boolean).map(Number);
+        const label = branchName(scope);
+        const meta = document.createElement('p');
+        meta.className = 'collection-meta';
+        meta.textContent = [years.join(' / ') || 'Év nélkül', places.join(' · '), label].filter(Boolean).join(' · ');
+        node.prepend(meta);
+        return {node, index, years, places, scope, type, label, search: fold(node.textContent + ' ' + (people || ''))};
+      });
+      for (const branch of branches) scope.add(new Option(branch.label, branch.id));
+      for (const name of [...new Set(items.flatMap(item => item.places))].sort(compareHu)) place.add(new Option(name));
+      if (type) for (const [key,label] of Object.entries(collectionTypes)) type.add(new Option(label,key));
+      const dateOrder = (a,b,descending = false) => {
+        const dateA = a.years[0], dateB = b.years[0];
+        if (dateA == null || dateB == null) return Number(dateA == null) - Number(dateB == null);
+        return descending ? dateB - dateA : dateA - dateB;
+      };
+      function render() {
+        const terms = fold(query.value.trim()).split(/\s+/).filter(Boolean);
+        const low = from?.value ? Number(from.value) : -Infinity;
+        const high = to?.value ? Number(to.value) : Infinity;
+        const dateLimited = Boolean(from?.value || to?.value);
+        const order = sort.value;
+        const sorted = [...items].sort((a,b) => {
+          const primary = order === 'place'
+            ? Number(!a.places.length) - Number(!b.places.length) || compareHu(a.places[0] || '',b.places[0] || '')
+            : order === 'branch' ? compareHu(a.label,b.label) : 0;
+          return primary || dateOrder(a,b,order === 'recent') || a.index - b.index;
+        });
+        let count = 0;
+        for (const item of sorted) {
+          const shown = (scope.value === 'all' || scope.value === item.scope)
+            && (!place.value || item.places.includes(place.value))
+            && (!type?.value || item.type === type.value)
+            && (!dateLimited || item.years.some(year => year >= low && year <= high))
+            && terms.every(term => item.search.includes(term));
+          item.node.hidden = !shown;
+          if (shown) count++;
+          list.append(item.node);
+        }
+        status.textContent = low > high ? 'A kezdőév későbbi a záróévnél.' : count ? count + ' találat' : 'Nincs találat.';
+      }
+      function clear() {
+        query.value = '';
+        scope.value = 'all';
+        for (const field of [place,type,from,to]) if (field) field.value = '';
+      }
+      controls.addEventListener('input', render);
+      controls.addEventListener('change', render);
+      controls.querySelector('[data-clear]').addEventListener('click', () => { clear(); render(); query.focus(); });
+      controls.hidden = false;
+      status.hidden = false;
+      if (id === 'esemenyek') sort.value = 'early';
+      render();
+      return target => {
+        if (target?.closest('[data-scope]')?.parentElement === list && target.closest('[data-scope]').hidden) {
+          clear();
+          render();
+        }
+      };
+    }
+    const revealInCollections = ['esemenyek','naplo','forrasok'].map(setupCollection);
+    function revealTarget(target) {
+      for (const reveal of revealInCollections) reveal(target);
+    }
+    document.addEventListener('click', event => {
+      const href = event.target.closest('a[href^="#"]')?.getAttribute('href');
+      if (href) revealTarget(byId(href.slice(1)));
+    });
+    window.addEventListener('hashchange', () => {
+      const target = byId(location.hash.slice(1));
+      revealTarget(target);
+      target?.scrollIntoView();
+    });
+    if (window.createFamilyAtlas && window.familyAtlasData && window.familyAtlasGeometry) {
+      createFamilyAtlas(byId('atlas'), {
+        people, branches, branchOf,
+        openPerson(id) {
+          applyFilter(branchOf(id)?.id || 'all', id);
+          byId('szemely').scrollIntoView({block: 'start'});
+          byId('szemely').focus({preventScroll: true});
+        },
+        revealSource(source) {
+          revealTarget(byId(source));
+        }
+      });
+    }
+    setTheme(darkMode.matches);
+  </script>
+</body>
+</html>
