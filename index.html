@@ -178,6 +178,13 @@
 }
 
   </style>
+
+    <style id="source-view-enhancement">
+      .source-view-hint { color: var(--muted); margin: .55rem 0 1rem; }
+      .source-list .source-primary-link { display: block; width: fit-content; max-width: 100%; }
+      .source-external-link::after { content: " ↗"; font-size: .86em; }
+      .source-link-instruction { display: block; color: var(--muted); margin: .2rem 0 .45rem; }
+    </style>
 </head>
 <body>
   <a class="skip" href="#tartalom">Ugrás a tartalomra</a>
@@ -1833,5 +1840,40 @@
     }
     setTheme(darkMode.matches);
   </script>
+<script>(function enhanceSourceLinks() {
+  const library = document.getElementById('forrasok');
+  if (!library) return;
+
+  const hint = document.createElement('p');
+  hint.className = 'source-view-hint';
+  hint.textContent = 'A dokumentum adatai és a bejegyzés leírása itt olvasható. A hivatkozás új lapon nyitja meg az eredeti iratot a gyűjteményben.';
+  {
+    const controls = library.querySelector('.collection-controls');
+    library.insertBefore(hint, controls);
+  }
+
+  for (const card of library.querySelectorAll('#forrasok-items > li')) {
+    const links = [...card.querySelectorAll('a[href]')].filter(link => /^https?:/.test(link.getAttribute('href')));
+    if (!links.length) continue;
+
+    for (const link of links) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const familySearch = /(^|\.)familysearch\.org$/i.test(link.hostname);
+      link.title = familySearch ? 'FamilySearch · új lapon nyílik meg · belépést kérhet' : 'Az eredeti forrás új lapon nyílik meg';
+      link.setAttribute('aria-label', link.textContent.trim() + (familySearch ? ' · FamilySearch, új lap' : ' · új lap'));
+      link.classList.add('source-external-link');
+    }
+
+    const instruction = document.createElement('small');
+    instruction.className = 'source-link-instruction';
+    const familySearch = /(^|\.)familysearch\.org$/i.test(links[0].hostname);
+    instruction.textContent = familySearch
+      ? 'Eredeti irat a FamilySearchen · új lap · belépést kérhet'
+      : 'Eredeti forrás · új lap';
+    links[0].after(instruction);
+    links[0].classList.add('source-primary-link');
+  }
+})();</script>
 </body>
 </html>
